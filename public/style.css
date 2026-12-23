@@ -76,11 +76,15 @@ h2 {
   padding: 24px;
 }
 
-.welcome-lead {
-  margin: 6px 0 18px;
-  color: var(--muted);
+.game-intro {
+  margin: 8px 0 18px;
+  padding: 12px 14px;
+  background: rgba(242, 196, 109, 0.08);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  color: #dbe5f2;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .welcome-tabs {
@@ -283,6 +287,29 @@ hr {
   line-height: 1.5;
   margin: 10px 0 14px;
   color: #d8e2ef;
+}
+
+.turn-banner {
+  margin: 0 0 14px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.turn-banner.turn-action {
+  background: rgba(242, 196, 109, 0.2);
+  border: 2px solid var(--accent);
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(242, 196, 109, 0.22);
+}
+
+.turn-banner.turn-wait {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #e0f2fe;
 }
 
 /* Přepínání čekárna vs. běžící partie */

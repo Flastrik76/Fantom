@@ -14,8 +14,8 @@ export type MapData = {
   edges: MapEdge[];
 };
 export type PlayerInput = { id: string; name: string; role: Role };
-export type Move = { size: 1 | 2 | 3; steps: Step[] };
-type Player = PlayerInput & { active: boolean; position: number | null; doubles: number; triples: number };
+export type Move = { size: 1 | 2; steps: Step[] };
+type Player = PlayerInput & { active: boolean; position: number | null; doubles: number };
 type Reveal = { station: number; turn: number };
 type Winner = 'phantom' | 'detectives';
 type Reason = 'capture' | 'blocked' | 'escaped' | 'phantom-left' | 'detectives-left';
@@ -94,7 +94,7 @@ export class Game {
     }
     // Fantom začíná, pořadí detektivů odpovídá uzamčenému seznamu z čekárny.
     this.#players = [...config.players.filter(p => p.role === 'phantom'), ...config.players.filter(p => p.role === 'detective')]
-      .map(p => ({ id: p.id, name: p.name.trim(), role: p.role, active: true, position: null, doubles: 2, triples: 2 }));
+      .map(p => ({ id: p.id, name: p.name.trim(), role: p.role, active: true, position: null, doubles: 2 }));
   }
 
   #player(id: string): Player {
@@ -169,10 +169,9 @@ export class Game {
     requireRule(player.active && this.#phase === 'playing', 'NOT_PLAYING');
     if (this.expireTurn(now)) throw new GameError('TURN_EXPIRED');
     requireRule(this.#current().id === playerId, 'NOT_YOUR_TURN');
-    requireRule(move && [1, 2, 3].includes(move.size) && Array.isArray(move.steps) &&
+    requireRule(move && [1, 2].includes(move.size) && Array.isArray(move.steps) &&
       move.steps.length === move.size, 'INVALID_MOVE_LENGTH');
     requireRule(move.size !== 2 || player.doubles > 0, 'NO_DOUBLE_MOVES');
-    requireRule(move.size !== 3 || player.triples > 0, 'NO_TRIPLE_MOVES');
 
     // Celá trasa se ověří před změnou polohy, historie i zásoby vícetahů.
     let from = player.position!;
@@ -186,7 +185,6 @@ export class Game {
     const executed: Step[] = [];
     let contact = false;
     if (move.size === 2) player.doubles--;
-    if (move.size === 3) player.triples--;
     for (const step of move.steps) {
       player.position = step.to;
       executed.push({ to: step.to, type: step.type });
@@ -268,7 +266,7 @@ export class Game {
       phantomTurns: this.#phantomTurns, phantomMoves: this.#phantomMoves,
       lastReveal: this.#lastReveal, result: this.#result,
       players: this.#players.map(p => ({
-        id: p.id, name: p.name, role: p.role, active: p.active, doubles: p.doubles, triples: p.triples,
+        id: p.id, name: p.name, role: p.role, active: p.active, doubles: p.doubles,
         position: p.role !== 'phantom' || revealSecrets ? p.position : this.#publicPosition,
       })),
       legalSteps: this.#phase === 'playing' && activePlayerId === viewerId ? this.#options(this.#player(viewerId)) : [],

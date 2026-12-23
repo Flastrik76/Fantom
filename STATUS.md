@@ -109,3 +109,7 @@ Poté nastavení přístupu z telefonů a společné herní testování.
   `public/icon.svg`, `public/sw.js` a `render.yaml`; server doplněn o `/health`,
   podporu `HOST`/`PORT`, HTTPS `Origin` a úklid neaktivních místností (TTL 6 h);
   klient ukládá relaci do `localStorage`.
+- Úpravy po prvním testu na PC a mobilu: přidán krátký úvod hry na vstupní
+  obrazovku, výrazný banner pro volbu startovního pole, skrytí názvů uzlů
+  (zobrazují se jen čísla), přejmenování tramvaje na autobus a zrušení trojtahů
+  (`3×`) v jádru, UI, pravidlech i testech.

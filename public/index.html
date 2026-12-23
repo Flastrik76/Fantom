@@ -20,7 +20,7 @@
   <main>
     <section id="welcome" class="welcome-create">
       <h1>Město čeká na první stopu.</h1>
-      <p class="welcome-lead">Zadej své jméno, založ partii nebo se připoj pozvánkovým kódem.</p>
+      <p class="game-intro">Jeden hráč je <strong>Fantom</strong> a v utajení prchá nočním městem. Ostatní jsou <strong>detektivové</strong> a snaží se ho dopadnout dřív, než unikne 21 tahů. Fantom se odhaluje každé 4. kolo; k pohybu slouží pěší cesty, autobus a loď.</p>
 
       <div class="welcome-tabs" role="tablist" aria-label="Způsob vstupu do hry">
         <button type="button" class="wtab-btn active" data-wtab="create" role="tab">Založit novou hru</button>
@@ -65,6 +65,7 @@
       </div>
 
       <p id="status" aria-live="polite"></p>
+      <div id="turn-banner" class="turn-banner" role="status" aria-live="polite" hidden></div>
 
       <!-- Čekárna před spuštěním partie -->
       <section id="lobby" class="lobby-grid" aria-label="Čekárna partie">
@@ -111,11 +112,10 @@
               <button type="button" id="zoom-reset" title="Zobrazit celou mapu">Reset</button>
               <button type="button" id="zoom-me" title="Vycentrovat na mě">Já</button>
             </div>
-            <div id="map-caption" class="map-caption" aria-live="polite"></div>
           </div>
           <div class="legend" aria-label="Legenda dopravy">
             <span class="leg foot">Pěšky</span>
-            <span class="leg tram">Tramvaj</span>
+            <span class="leg tram">Autobus</span>
             <span class="leg boat">Loď</span>
           </div>
         </div>

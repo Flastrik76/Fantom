@@ -29,8 +29,8 @@ Tento dokument zachycuje dosavadní dohody a označená pracovní rozhodnutí. S
 ### Pravidla tahu
 
 - Základní tah vede přesně po jednom spoji.
-- Každý hráč, včetně Fantoma, smí za celou partii použít nejvýše dva dvojtahy (přesně dva spoje každý) a dva trojtahy (přesně tři spoje každý).
-- Dvoj- a trojtahy se počítají jako jeden tah. Hráč může během nich kombinovat pěší, tramvajové a lodní spoje, vracet se a navštěvovat stejná stanoviště opakovaně.
+- Každý hráč, včetně Fantoma, smí za celou partii použít nejvýše dva dvojtahy (přesně dva spoje každý). Trojtahy se nepoužívají.
+- Dvojtah se počítá jako jeden tah. Hráč může během něj kombinovat pěší, autobusové a lodní spoje, vracet se a navštěvovat stejná stanoviště opakovaně.
 - Fantom po každém tahu veřejně oznámí druh dopravy pro každý projetý úsek v pořadí; cílová stanoviště zůstávají skrytá.
 - Fantom nesmí vstoupit na stanoviště obsazené detektivem ani přes něj projet; takový kontakt znamená, že ho detektivové chytili.
 - Detektivové mohou sdílet stanoviště. Detektiv při vícetahu může projet Fantomovým stanovištěm; chytí ho pouze tehdy, pokud na něm svůj tah ukončí.
@@ -40,14 +40,14 @@ Tento dokument zachycuje dosavadní dohody a označená pracovní rozhodnutí. S
 
 ## Odhalování Fantoma
 
-- Veřejné odhalení nastává po každém čtvrtém Fantomově tahu, po dokončení celého tahu. Zveřejní se konečné stanoviště, včetně tahu provedeného dvojtahem nebo trojtahem.
+- Veřejné odhalení nastává po každém čtvrtém Fantomově tahu, po dokončení celého tahu. Zveřejní se konečné stanoviště, včetně tahu provedeného dvojtahem.
 - Přeskočený Fantomův tah se započítává do čtyřtahového intervalu odhalení.
 - Soukromá poloha Fantoma se posílá pouze jeho klientu. Po skončení partie se odhalí celá jeho trasa.
 
 ## Vítězství
 
 - Detektivové vyhrají, když detektiv ukončí tah na Fantomově stanovišti, když Fantom na tahu nemá žádný legální tah, nebo když Fantom opustí partii či se vzdá.
-- Fantom vyhraje po 21 svých skutečně odehraných tazích, pokud nebyl chycen. Přeskočený tah se do těchto 21 tahů nepočítá. Dvojtah i trojtah jsou každý jeden odehraný tah.
+- Fantom vyhraje po 21 svých skutečně odehraných tazích, pokud nebyl chycen. Přeskočený tah se do těchto 21 tahů nepočítá. Dvojtah je jeden odehraný tah.
 - Pokud odejdou všichni detektivové, vyhrává Fantom. Pokud odejde Fantom, vyhrávají detektivové.
 
 ## Časové limity a odpojení

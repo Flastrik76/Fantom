@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-const names = { foot: 'Pěšky', tram: 'Tramvaj', boat: 'Loď' };
+const names = { foot: 'Pěšky', tram: 'Autobus', boat: 'Loď' };
 const errors = {
   UNAUTHORIZED: 'Přihlášení vypršelo. Založ nebo zvol novou partii.',
   STALE_STATE: 'Partie se mezitím změnila. Zvol tah znovu.',
@@ -45,8 +45,7 @@ function edgeKey(a, b, type) {
 }
 
 function stationLabel(id) {
-  const n = nodeById.get(id);
-  return n?.name ? `${id} · ${n.name}` : String(id);
+  return String(id);
 }
 
 // Převod bodů na plynulou Catmull-Rom -> Cubic Bézier SVG cestu
@@ -223,8 +222,6 @@ function bindPanZoom(svg) {
 
 function handleNodeClick(nodeId) {
   if (dragMoved) return;
-  const caption = $('map-caption');
-  if (caption) caption.textContent = `Stanoviště ${stationLabel(nodeId)}`;
 
   const g = state?.game;
   if (!g || g.activePlayerId !== state.selfId) return;
@@ -308,10 +305,6 @@ function initBoard() {
 
     group.append(hit, dot, text, title);
     group.addEventListener('click', () => handleNodeClick(n.id));
-    group.addEventListener('pointerenter', () => {
-      const caption = $('map-caption');
-      if (caption) caption.textContent = `Stanoviště ${stationLabel(n.id)}`;
-    });
 
     nodesLayer.append(group);
     nodeEls.set(n.id, { group, title, node: n });
@@ -608,6 +601,7 @@ function render() {
 
   if (!g) {
     $('status').textContent = 'Čekárna partie · pozvi hráče, vyberte role a zakladatel spustí hru.';
+    $('turn-banner').hidden = true;
     renderLobby(me);
     countdown();
     return;
@@ -624,7 +618,7 @@ function render() {
     label.textContent = `${p.id === state.selfId ? 'Ty · ' : ''}${p.name} · ${p.role === 'phantom' ? 'Fantom' : 'Detektiv'}`;
     const sub = document.createElement('small');
     const posText = p.position != null ? stationLabel(p.position) : 'skryté';
-    sub.textContent = `${p.active ? 'Ve hře' : 'Odešel'} · pole ${posText} · 2×: ${p.doubles} / 3×: ${p.triples}`;
+    sub.textContent = `${p.active ? 'Ve hře' : 'Odešel'} · pole ${posText} · 2×: ${p.doubles}`;
     el.append(label, sub);
     $('players').append(el);
   }
@@ -641,13 +635,29 @@ function render() {
     ? `Vyhrává ${g.result.winner === 'phantom' ? 'Fantom' : 'tým detektivů'}! Důvod: ${reasonText[g.result.reason]}. Celá trasa je nyní v záznamu.`
     : `${g.phase === 'placement' ? 'Volí start' : 'Na tahu'}: ${current?.name}. Fantom unikl ${g.phantomMoves}/21 tahů.${g.lastReveal ? ` Poslední odhalení: ${stationLabel(g.lastReveal.station)} (tah ${g.lastReveal.turn}).` : ''}`;
 
+  const banner = $('turn-banner');
+  if (g.phase === 'placement') {
+    banner.hidden = false;
+    if (g.activePlayerId === state.selfId) {
+      banner.className = 'turn-banner turn-action';
+      banner.textContent = station != null
+        ? `Vybráno startovní pole ${station} — klepni na „Potvrdit start“.`
+        : 'VYBER SVŮJ START: Klepni na libovolné číslo na mapě!';
+    } else {
+      banner.className = 'turn-banner turn-wait';
+      banner.textContent = `Rozmístění: čeká se, až ${current?.name} vybere startovní pole na mapě…`;
+    }
+  } else {
+    banner.hidden = true;
+  }
+
   if (g.activePlayerId === state.selfId) {
     if (g.phase === 'placement') {
       const info = document.createElement('p');
       info.className = 'route-summary';
       info.textContent = station != null
-        ? `Vybraný start: ${stationLabel(station)}`
-        : 'Klepni na mapě na startovní stanoviště.';
+        ? `Vybraný start: pole ${station}`
+        : 'Klepni na libovolné číslo na mapě.';
       const row = document.createElement('div');
       row.className = 'ctrl-row';
       row.append(button('Potvrdit start', () => act('place', { station }), station === null));
@@ -655,8 +665,8 @@ function render() {
     } else {
       const sizeRow = document.createElement('div');
       sizeRow.className = 'ctrl-row';
-      for (const n of [1, 2, 3]) {
-        const disabled = (n === 2 && !me.doubles) || (n === 3 && !me.triples);
+      for (const n of [1, 2]) {
+        const disabled = n === 2 && !me.doubles;
         sizeRow.append(button(`${n}×${size === n ? ' ✓' : ''}`, () => { size = n; route = []; render(); }, disabled, size === n ? 'active-choice' : 'secondary'));
       }
       const transportRow = document.createElement('div');

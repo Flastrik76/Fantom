@@ -68,6 +68,6 @@ test('HTTP: dvě identity, lobby, tajný tah, revize, timeout a statická ochran
   assert.equal(replay.code, state.code);
   assert.equal(replay.game.phase, 'placement');
   assert.equal(replay.game.players.every(player => player.position === null), true);
-  assert.equal(replay.game.players.every(player => player.doubles === 2 && player.triples === 2), true);
+  assert.equal(replay.game.players.every(player => player.doubles === 2), true);
   assert.deepEqual(replay.game.history, []);
 });

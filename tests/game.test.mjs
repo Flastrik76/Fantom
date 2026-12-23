@@ -60,20 +60,21 @@ test('neplatná poslední část vícetahu nezmění polohu, historii ani zásob
   assert.throws(() => game.move('d', move(8), 1), code('NOT_YOUR_TURN'));
 });
 
-test('smíšená doprava a návrat: dvojtah i trojtah jsou jeden odehraný tah', () => {
+test('smíšená doprava a návrat: dvojtah je jeden odehraný tah a trojtah je zamítnut', () => {
   const map = completeMap();
-  map.edges.push({ from: 2, to: 3, type: 'tram' }, { from: 3, to: 1, type: 'boat' });
+  map.edges.push({ from: 2, to: 1, type: 'tram' });
   const game = started({ map });
-  game.move('p', { size: 3, steps: [{ to: 2, type: 'foot' }, { to: 3, type: 'tram' }, { to: 1, type: 'boat' }] }, 1);
+  assert.throws(() => game.move('p', move(2, 3, 1), 1), code('INVALID_MOVE_LENGTH'));
+  game.move('p', { size: 2, steps: [{ to: 2, type: 'foot' }, { to: 1, type: 'tram' }] }, 1);
   assert.equal(game.view('p').phantomMoves, 1);
-  assert.equal(player(game, 'p').triples, 1);
+  assert.equal(player(game, 'p').doubles, 1);
   assert.equal(player(game, 'p').position, 1);
   const event = game.view('d').history.at(-1);
-  assert.deepEqual(event.transports, ['foot', 'tram', 'boat']);
+  assert.deepEqual(event.transports, ['foot', 'tram']);
   assert.equal('steps' in event, false);
 });
 
-test('každý hráč má přesně dva dvojtahy a dva trojtahy', () => {
+test('každý hráč má přesně dva dvojtahy', () => {
   for (const actor of ['p', 'd']) {
     const game = started();
     let time = 0, pTarget = 2, dTarget = 8;
@@ -82,23 +83,20 @@ test('každý hráč má přesně dva dvojtahy a dva trojtahy', () => {
       else { game.move('p', move(pTarget), ++time); pTarget = pTarget === 2 ? 1 : 2; }
     }
     if (actor === 'd') otherTurn();
-    const start = actor === 'p' ? 1 : 7, other = actor === 'p' ? 3 : 6, third = actor === 'p' ? 4 : 5;
+    const start = actor === 'p' ? 1 : 7, other = actor === 'p' ? 3 : 6;
     for (let i = 0; i < 2; i++) { game.move(actor, move(other, start), ++time); otherTurn(); }
     assert.throws(() => game.move(actor, move(other, start), ++time), code('NO_DOUBLE_MOVES'));
-    for (let i = 0; i < 2; i++) { game.move(actor, move(other, third, start), ++time); otherTurn(); }
-    assert.throws(() => game.move(actor, move(other, third, start), ++time), code('NO_TRIPLE_MOVES'));
     assert.equal(player(game, actor).doubles, 0);
-    assert.equal(player(game, actor).triples, 0);
   }
 });
 
 test('detektiv přes Fantoma projede bez chycení; chycení je jen v cíli tahu', () => {
   const game = started({}, 4, 1);
   game.move('p', move(2), 1);
-  game.move('d', move(2, 3, 4), 2);
+  game.move('d', move(2, 3), 2);
   assert.equal(game.view('d').phase, 'playing');
   game.move('p', move(1), 3);
-  game.move('d', move(3, 1), 4);
+  game.move('d', move(2, 1), 4);
   assert.deepEqual(game.view('d').result, { winner: 'detectives', reason: 'capture' });
 });
 
@@ -193,7 +191,7 @@ test('odhalení ukazuje konec celého vícetahu, další pohyb polohu znovu skry
     game.move('p', move(turn % 2 ? 2 : 1), ++time);
     game.move('d', move(turn % 2 ? 8 : 7), ++time);
   }
-  game.move('p', move(3, 4, 5), ++time);
+  game.move('p', move(3, 5), ++time);
   assert.deepEqual(game.view('d').lastReveal, { station: 5, turn: 4 });
   assert.equal(player(game, 'p', 'd').position, 5);
   game.move('d', move(7), ++time);
