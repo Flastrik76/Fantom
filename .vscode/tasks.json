@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Fantom: start",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["start"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Fantom: build",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["run", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Fantom: test",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Fantom: demo",
+      "type": "shell",
+      "command": "npm.cmd",
+      "args": ["run", "demo"],
+      "problemMatcher": []
+    }
+  ]
+}

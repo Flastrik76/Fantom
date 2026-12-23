@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b111a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Fantom · honička po městě</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/identity.css">
+</head>
+<body>
+  <header>
+    <span class="brand">FANTOM</span>
+    <span class="tagline">Noční honička po městě.</span>
+  </header>
+
+  <main>
+    <section id="welcome" class="welcome-create">
+      <h1>Město čeká na první stopu.</h1>
+      <p class="welcome-lead">Zadej své jméno, založ partii nebo se připoj pozvánkovým kódem.</p>
+
+      <div class="welcome-tabs" role="tablist" aria-label="Způsob vstupu do hry">
+        <button type="button" class="wtab-btn active" data-wtab="create" role="tab">Založit novou hru</button>
+        <button type="button" class="wtab-btn" data-wtab="join" role="tab">Připojit se kódem</button>
+      </div>
+
+      <p id="invite-banner" class="invite-banner" hidden></p>
+
+      <label>Tvoje jméno
+        <input id="name" maxlength="64" autocomplete="nickname" placeholder="Např. Petr">
+      </label>
+
+      <div id="welcome-create" class="wtab-panel">
+        <label>Tempo partie
+          <select id="mode">
+            <option value="quick">Rychlá · 5 minut na tah</option>
+            <option value="relaxed">Pohodová · 15 minut na tah</option>
+          </select>
+        </label>
+        <button type="button" id="create" class="btn-full">Založit partii</button>
+      </div>
+
+      <div id="welcome-join" class="wtab-panel">
+        <label>Kód partie (4 znaky)
+          <input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Např. K7M4">
+        </label>
+        <button type="button" id="join" class="btn-full">Připojit se do hry</button>
+      </div>
+
+      <p class="muted welcome-note">Místní prototyp: partie běží v paměti serveru. Každý hráč používá vlastní zařízení nebo samostatnou kartu prohlížeče.</p>
+    </section>
+
+    <p id="error" role="alert"></p>
+
+    <section id="room" class="phase-lobby tab-map" hidden>
+      <div class="heading">
+        <div class="heading-left">
+          <h1 id="title"></h1>
+          <div id="identity" aria-label="Tvoje herní identita"></div>
+        </div>
+        <span id="clock"></span>
+      </div>
+
+      <p id="status" aria-live="polite"></p>
+
+      <!-- Čekárna před spuštěním partie -->
+      <section id="lobby" class="lobby-grid" aria-label="Čekárna partie">
+        <div class="panel invite-card">
+          <h2>Pozvi ostatní hráče</h2>
+          <p class="muted">Pošli kamarádům odkaz nebo jim nadiktuj krátký kód:</p>
+          <div class="invite-code-box">
+            <span id="invite-code" class="invite-code">----</span>
+          </div>
+          <div class="invite-actions">
+            <button type="button" id="share-invite">Sdílet pozvánku</button>
+            <button type="button" id="copy-code" class="secondary">Kopírovat kód</button>
+          </div>
+          <p id="invite-feedback" class="invite-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="panel role-card">
+          <h2>1. Vyber si roli</h2>
+          <div id="lobby-roles" class="role-options"></div>
+          <div id="lobby-lock-area" class="lobby-lock-area"></div>
+        </div>
+
+        <div class="panel lobby-players-card">
+          <h2>2. Hráči v čekárně</h2>
+          <div id="lobby-players"></div>
+          <div id="lobby-start-area" class="lobby-start-area"></div>
+        </div>
+      </section>
+
+      <!-- Herní rozhraní po spuštění partie -->
+      <nav class="mobile-tabs" aria-label="Přepínač pohledů">
+        <button type="button" class="tab-btn active" data-tab="map">Mapa</button>
+        <button type="button" class="tab-btn" data-tab="players">Hráči</button>
+        <button type="button" class="tab-btn" data-tab="history">Záznam</button>
+      </nav>
+
+      <div class="layout">
+        <div class="board-pane">
+          <div class="board-wrap">
+            <div id="board"></div>
+            <div class="map-tools" aria-label="Ovládání mapy">
+              <button type="button" id="zoom-in" title="Přiblížit">+</button>
+              <button type="button" id="zoom-out" title="Oddálit">−</button>
+              <button type="button" id="zoom-reset" title="Zobrazit celou mapu">Reset</button>
+              <button type="button" id="zoom-me" title="Vycentrovat na mě">Já</button>
+            </div>
+            <div id="map-caption" class="map-caption" aria-live="polite"></div>
+          </div>
+          <div class="legend" aria-label="Legenda dopravy">
+            <span class="leg foot">Pěšky</span>
+            <span class="leg tram">Tramvaj</span>
+            <span class="leg boat">Loď</span>
+          </div>
+        </div>
+
+        <aside class="side-pane">
+          <section class="panel panel-players">
+            <h2>Hráči</h2>
+            <div id="players"></div>
+          </section>
+          <section class="panel panel-controls">
+            <div id="controls"></div>
+          </section>
+          <section class="panel panel-history">
+            <h2>Záznam partie</h2>
+            <ol id="history"></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

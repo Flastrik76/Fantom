@@ -1,0 +1,23 @@
+{
+  "name": "fantom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "npm run build && node dist/server.js",
+    "pretest": "npm run build",
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "demo": "npm run build && node scripts/demo-game.mjs",
+    "map:render": "node scripts/render-map-audit.mjs",
+    "map:check": "node scripts/validate-map.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^7.0.2"
+  }
+}

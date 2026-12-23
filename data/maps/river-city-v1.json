@@ -1,0 +1,1372 @@
+{
+  "id": "river-city-v1",
+  "image": "../../assets/map-original.jpg",
+  "width": 1029,
+  "height": 768,
+  "status": "playtest-ready",
+  "numbering": "stable IDs; retired IDs are not reused",
+  "nodes": [
+    {
+      "id": 1,
+      "x": 176,
+      "y": 68
+    },
+    {
+      "id": 2,
+      "x": 502,
+      "y": 68
+    },
+    {
+      "id": 3,
+      "x": 616,
+      "y": 70
+    },
+    {
+      "id": 4,
+      "x": 380,
+      "y": 72
+    },
+    {
+      "id": 5,
+      "x": 716,
+      "y": 96
+    },
+    {
+      "id": 6,
+      "x": 880,
+      "y": 98
+    },
+    {
+      "id": 7,
+      "x": 260,
+      "y": 110
+    },
+    {
+      "id": 8,
+      "x": 92,
+      "y": 118
+    },
+    {
+      "id": 9,
+      "x": 454,
+      "y": 134
+    },
+    {
+      "id": 10,
+      "x": 634,
+      "y": 138
+    },
+    {
+      "id": 11,
+      "x": 174,
+      "y": 140
+    },
+    {
+      "id": 12,
+      "x": 366,
+      "y": 146
+    },
+    {
+      "id": 13,
+      "x": 556,
+      "y": 156
+    },
+    {
+      "id": 14,
+      "x": 788,
+      "y": 160
+    },
+    {
+      "id": 15,
+      "x": 918,
+      "y": 168
+    },
+    {
+      "id": 16,
+      "x": 262,
+      "y": 180
+    },
+    {
+      "id": 17,
+      "x": 46,
+      "y": 206
+    },
+    {
+      "id": 18,
+      "x": 340,
+      "y": 220
+    },
+    {
+      "id": 19,
+      "x": 470,
+      "y": 220
+    },
+    {
+      "id": 20,
+      "x": 692,
+      "y": 220
+    },
+    {
+      "id": 21,
+      "x": 984,
+      "y": 228
+    },
+    {
+      "id": 22,
+      "x": 166,
+      "y": 232
+    },
+    {
+      "id": 23,
+      "x": 858,
+      "y": 250
+    },
+    {
+      "id": 24,
+      "x": 254,
+      "y": 278
+    },
+    {
+      "id": 25,
+      "x": 602,
+      "y": 284
+    },
+    {
+      "id": 26,
+      "x": 780,
+      "y": 284
+    },
+    {
+      "id": 27,
+      "x": 94,
+      "y": 294
+    },
+    {
+      "id": 28,
+      "x": 488,
+      "y": 298
+    },
+    {
+      "id": 29,
+      "x": 968,
+      "y": 306
+    },
+    {
+      "id": 30,
+      "x": 352,
+      "y": 308
+    },
+    {
+      "id": 31,
+      "x": 170,
+      "y": 312
+    },
+    {
+      "id": 32,
+      "x": 712,
+      "y": 318
+    },
+    {
+      "id": 33,
+      "x": 860,
+      "y": 326
+    },
+    {
+      "id": 34,
+      "x": 48,
+      "y": 330
+    },
+    {
+      "id": 35,
+      "x": 470,
+      "y": 374
+    },
+    {
+      "id": 36,
+      "x": 280,
+      "y": 376
+    },
+    {
+      "id": 37,
+      "x": 602,
+      "y": 376
+    },
+    {
+      "id": 38,
+      "x": 952,
+      "y": 380
+    },
+    {
+      "id": 39,
+      "x": 146,
+      "y": 390
+    },
+    {
+      "id": 41,
+      "x": 644,
+      "y": 432
+    },
+    {
+      "id": 42,
+      "x": 364,
+      "y": 436
+    },
+    {
+      "id": 43,
+      "x": 130,
+      "y": 452
+    },
+    {
+      "id": 44,
+      "x": 492,
+      "y": 453
+    },
+    {
+      "id": 45,
+      "x": 828,
+      "y": 453
+    },
+    {
+      "id": 46,
+      "x": 54,
+      "y": 466
+    },
+    {
+      "id": 47,
+      "x": 254,
+      "y": 474
+    },
+    {
+      "id": 48,
+      "x": 968,
+      "y": 478
+    },
+    {
+      "id": 49,
+      "x": 592,
+      "y": 510
+    },
+    {
+      "id": 50,
+      "x": 350,
+      "y": 518
+    },
+    {
+      "id": 51,
+      "x": 474,
+      "y": 518
+    },
+    {
+      "id": 52,
+      "x": 838,
+      "y": 520
+    },
+    {
+      "id": 53,
+      "x": 688,
+      "y": 522
+    },
+    {
+      "id": 54,
+      "x": 218,
+      "y": 544
+    },
+    {
+      "id": 55,
+      "x": 140,
+      "y": 546
+    },
+    {
+      "id": 56,
+      "x": 962,
+      "y": 556
+    },
+    {
+      "id": 57,
+      "x": 176,
+      "y": 658
+    },
+    {
+      "id": 58,
+      "x": 50,
+      "y": 572
+    },
+    {
+      "id": 59,
+      "x": 752,
+      "y": 572
+    },
+    {
+      "id": 60,
+      "x": 592,
+      "y": 584
+    },
+    {
+      "id": 61,
+      "x": 868,
+      "y": 600
+    },
+    {
+      "id": 62,
+      "x": 360,
+      "y": 602
+    },
+    {
+      "id": 63,
+      "x": 272,
+      "y": 606
+    },
+    {
+      "id": 64,
+      "x": 482,
+      "y": 616
+    },
+    {
+      "id": 65,
+      "x": 52,
+      "y": 658
+    },
+    {
+      "id": 66,
+      "x": 638,
+      "y": 658
+    },
+    {
+      "id": 67,
+      "x": 736,
+      "y": 660
+    },
+    {
+      "id": 68,
+      "x": 898,
+      "y": 660
+    },
+    {
+      "id": 69,
+      "x": 340,
+      "y": 678
+    },
+    {
+      "id": 70,
+      "x": 478,
+      "y": 698
+    },
+    {
+      "id": 71,
+      "x": 564,
+      "y": 708
+    }
+  ],
+  "edges": [
+    {
+      "from": 27,
+      "to": 22,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 22,
+      "to": 16,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 16,
+      "to": 12,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 12,
+      "to": 9,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 9,
+      "to": 13,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 20,
+      "to": 26,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 26,
+      "to": 33,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 33,
+      "to": 29,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 65,
+      "to": 57,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 57,
+      "to": 63,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 63,
+      "to": 50,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 50,
+      "to": 51,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 66,
+      "to": 59,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 59,
+      "to": 52,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 43,
+      "to": 55,
+      "type": "tram",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 34,
+      "to": 39,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 39,
+      "to": 36,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 36,
+      "to": 42,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 42,
+      "to": 44,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 44,
+      "to": 41,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 41,
+      "to": 45,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 45,
+      "to": 38,
+      "type": "boat",
+      "review": "user-confirmed"
+    },
+    {
+      "from": 1,
+      "to": 7,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [209, 71],
+        [235, 85]
+      ]
+    },
+    {
+      "from": 4,
+      "to": 2,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [426, 76],
+        [465, 74]
+      ]
+    },
+    {
+      "from": 2,
+      "to": 3,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [548, 79],
+        [580, 77]
+      ]
+    },
+    {
+      "from": 4,
+      "to": 12,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [378, 107]
+      ]
+    },
+    {
+      "from": 2,
+      "to": 9,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [465, 74],
+        [460, 103]
+      ]
+    },
+    {
+      "from": 4,
+      "to": 9,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [426, 76],
+        [465, 74],
+        [460, 103]
+      ]
+    },
+    {
+      "from": 2,
+      "to": 13,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [506, 108],
+        [514, 137]
+      ]
+    },
+    {
+      "from": 3,
+      "to": 10,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [631, 101]
+      ]
+    },
+    {
+      "from": 10,
+      "to": 5,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [666, 112],
+        [692, 99]
+      ]
+    },
+    {
+      "from": 5,
+      "to": 14,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [739, 107],
+        [751, 139],
+        [768, 154]
+      ]
+    },
+    {
+      "from": 14,
+      "to": 6,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [819, 137],
+        [853, 122]
+      ]
+    },
+    {
+      "from": 6,
+      "to": 15,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [909, 124],
+        [918, 147]
+      ]
+    },
+    {
+      "from": 7,
+      "to": 16,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [252, 142]
+      ]
+    },
+    {
+      "from": 8,
+      "to": 17,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [66, 143],
+        [49, 175]
+      ]
+    },
+    {
+      "from": 9,
+      "to": 19,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [460, 176]
+      ]
+    },
+    {
+      "from": 13,
+      "to": 10,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [595, 150]
+      ]
+    },
+    {
+      "from": 10,
+      "to": 20,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [670, 157],
+        [686, 184]
+      ]
+    },
+    {
+      "from": 10,
+      "to": 25,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [639, 176],
+        [634, 200],
+        [638, 232],
+        [635, 251],
+        [620, 271]
+      ]
+    },
+    {
+      "from": 11,
+      "to": 22,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [153, 170],
+        [151, 196]
+      ]
+    },
+    {
+      "from": 12,
+      "to": 18,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [340, 165],
+        [329, 184],
+        [333, 203]
+      ]
+    },
+    {
+      "from": 14,
+      "to": 23,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [790, 197],
+        [804, 220],
+        [833, 235]
+      ]
+    },
+    {
+      "from": 15,
+      "to": 21,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [956, 183],
+        [976, 207]
+      ]
+    },
+    {
+      "from": 16,
+      "to": 18,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [281, 230],
+        [306, 223]
+      ]
+    },
+    {
+      "from": 16,
+      "to": 24,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [281, 230],
+        [265, 248]
+      ]
+    },
+    {
+      "from": 18,
+      "to": 24,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [306, 223],
+        [281, 230],
+        [265, 248]
+      ]
+    },
+    {
+      "from": 17,
+      "to": 27,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [51, 245],
+        [65, 277]
+      ]
+    },
+    {
+      "from": 18,
+      "to": 30,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [347, 262]
+      ]
+    },
+    {
+      "from": 19,
+      "to": 28,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [481, 257]
+      ]
+    },
+    {
+      "from": 20,
+      "to": 25,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [661, 224],
+        [638, 232],
+        [635, 251],
+        [620, 271]
+      ]
+    },
+    {
+      "from": 20,
+      "to": 32,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [693, 262],
+        [705, 290]
+      ]
+    },
+    {
+      "from": 21,
+      "to": 23,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [932, 237],
+        [895, 246]
+      ]
+    },
+    {
+      "from": 21,
+      "to": 29,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [981, 270]
+      ]
+    },
+    {
+      "from": 22,
+      "to": 24,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [199, 238],
+        [224, 259]
+      ]
+    },
+    {
+      "from": 22,
+      "to": 31,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [170, 269]
+      ]
+    },
+    {
+      "from": 23,
+      "to": 26,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [818, 266]
+      ]
+    },
+    {
+      "from": 23,
+      "to": 33,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [862, 289]
+      ]
+    },
+    {
+      "from": 24,
+      "to": 30,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [289, 285],
+        [319, 294]
+      ]
+    },
+    {
+      "from": 31,
+      "to": 24,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [208, 295]
+      ]
+    },
+    {
+      "from": 28,
+      "to": 25,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [541, 305],
+        [573, 296]
+      ]
+    },
+    {
+      "from": 25,
+      "to": 32,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [641, 296],
+        [680, 317]
+      ]
+    },
+    {
+      "from": 25,
+      "to": 37,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [603, 327],
+        [598, 349]
+      ]
+    },
+    {
+      "from": 26,
+      "to": 32,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [748, 300]
+      ]
+    },
+    {
+      "from": 26,
+      "to": 45,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [799, 312],
+        [807, 338],
+        [802, 364],
+        [803, 391],
+        [814, 421]
+      ]
+    },
+    {
+      "from": 27,
+      "to": 31,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [133, 308]
+      ]
+    },
+    {
+      "from": 30,
+      "to": 28,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [400, 306],
+        [435, 294]
+      ]
+    },
+    {
+      "from": 28,
+      "to": 35,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [482, 333],
+        [473, 351]
+      ]
+    },
+    {
+      "from": 29,
+      "to": 38,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [959, 344]
+      ]
+    },
+    {
+      "from": 30,
+      "to": 36,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [322, 334],
+        [310, 359],
+        [297, 371]
+      ]
+    },
+    {
+      "from": 31,
+      "to": 39,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [162, 351]
+      ]
+    },
+    {
+      "from": 37,
+      "to": 32,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [643, 365],
+        [680, 343]
+      ]
+    },
+    {
+      "from": 33,
+      "to": 45,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [831, 355],
+        [816, 383],
+        [815, 402]
+      ]
+    },
+    {
+      "from": 35,
+      "to": 44,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [483, 397],
+        [488, 419]
+      ]
+    },
+    {
+      "from": 37,
+      "to": 44,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [560, 381],
+        [523, 390],
+        [506, 398],
+        [501, 411]
+      ]
+    },
+    {
+      "from": 39,
+      "to": 43,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [137, 421]
+      ]
+    },
+    {
+      "from": 46,
+      "to": 43,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [86, 450],
+        [110, 448]
+      ]
+    },
+    {
+      "from": 43,
+      "to": 47,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [165, 466],
+        [193, 476],
+        [221, 477]
+      ]
+    },
+    {
+      "from": 44,
+      "to": 51,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [489, 486]
+      ]
+    },
+    {
+      "from": 45,
+      "to": 52,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [832, 487]
+      ]
+    },
+    {
+      "from": 46,
+      "to": 58,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [34, 505],
+        [32, 540]
+      ]
+    },
+    {
+      "from": 47,
+      "to": 50,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [296, 481],
+        [325, 497]
+      ]
+    },
+    {
+      "from": 47,
+      "to": 54,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [232, 494],
+        [220, 522]
+      ]
+    },
+    {
+      "from": 52,
+      "to": 48,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [875, 516],
+        [912, 491],
+        [940, 480]
+      ]
+    },
+    {
+      "from": 48,
+      "to": 56,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [963, 520]
+      ]
+    },
+    {
+      "from": 51,
+      "to": 49,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [519, 531],
+        [548, 529],
+        [570, 519]
+      ]
+    },
+    {
+      "from": 49,
+      "to": 53,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [628, 510],
+        [660, 518]
+      ]
+    },
+    {
+      "from": 49,
+      "to": 60,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [591, 547]
+      ]
+    },
+    {
+      "from": 50,
+      "to": 62,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [344, 552],
+        [351, 583]
+      ]
+    },
+    {
+      "from": 51,
+      "to": 64,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [475, 560],
+        [480, 592]
+      ]
+    },
+    {
+      "from": 52,
+      "to": 61,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [866, 542],
+        [880, 568],
+        [879, 585]
+      ]
+    },
+    {
+      "from": 53,
+      "to": 59,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [721, 537],
+        [742, 556]
+      ]
+    },
+    {
+      "from": 53,
+      "to": 60,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [652, 544],
+        [642, 559],
+        [621, 566]
+      ]
+    },
+    {
+      "from": 55,
+      "to": 54,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [179, 546]
+      ]
+    },
+    {
+      "from": 58,
+      "to": 55,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [94, 556]
+      ]
+    },
+    {
+      "from": 56,
+      "to": 61,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [923, 559],
+        [893, 577]
+      ]
+    },
+    {
+      "from": 58,
+      "to": 65,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [58, 611],
+        [57, 639]
+      ]
+    },
+    {
+      "from": 59,
+      "to": 61,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [790, 573],
+        [824, 584]
+      ]
+    },
+    {
+      "from": 59,
+      "to": 67,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [739, 609],
+        [736, 637]
+      ]
+    },
+    {
+      "from": 64,
+      "to": 60,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [526, 616],
+        [559, 604]
+      ]
+    },
+    {
+      "from": 60,
+      "to": 66,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [614, 616]
+      ]
+    },
+    {
+      "from": 68,
+      "to": 61,
+      "type": "foot",
+      "review": "user-confirmed",
+      "via": [
+        [889, 646],
+        [879, 624]
+      ]
+    },
+    {
+      "from": 63,
+      "to": 62,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [310, 620],
+        [338, 611]
+      ]
+    },
+    {
+      "from": 62,
+      "to": 64,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [402, 618],
+        [437, 622]
+      ]
+    },
+    {
+      "from": 62,
+      "to": 69,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [350, 639]
+      ]
+    },
+    {
+      "from": 64,
+      "to": 70,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [481, 656]
+      ]
+    },
+    {
+      "from": 66,
+      "to": 67,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [674, 653],
+        [707, 658]
+      ]
+    },
+    {
+      "from": 71,
+      "to": 66,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [601, 681]
+      ]
+    },
+    {
+      "from": 69,
+      "to": 70,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [389, 696],
+        [434, 706]
+      ]
+    },
+    {
+      "from": 70,
+      "to": 71,
+      "type": "foot",
+      "review": "visual-reviewed",
+      "via": [
+        [520, 704]
+      ]
+    }
+  ],
+  "directed": false,
+  "retiredNodeIds": [
+    40
+  ]
+}
