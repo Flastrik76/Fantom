@@ -114,8 +114,8 @@
             <div class="map-tools" aria-label="Ovládání mapy">
               <button type="button" id="zoom-in" title="Přiblížit">+</button>
               <button type="button" id="zoom-out" title="Oddálit">−</button>
-              <button type="button" id="zoom-reset" title="Zobrazit celou mapu">Reset</button>
-              <button type="button" id="zoom-me" title="Vycentrovat na mě">Já</button>
+              <button type="button" id="zoom-reset" title="Zobrazit celou mapu">↻</button>
+              <button type="button" id="zoom-me" title="Vycentrovat na mě">◎</button>
             </div>
           </div>
           <div class="legend" aria-label="Legenda dopravy">
@@ -129,8 +129,13 @@
           <section class="panel panel-players">
             <h2>Hráči</h2>
             <div id="players"></div>
+            <div id="player-actions" class="player-actions"></div>
           </section>
           <section class="panel panel-controls">
+            <div class="sheet-bar">
+              <div id="sheet-quick" class="sheet-quick"></div>
+              <button type="button" id="sheet-toggle" class="sheet-toggle secondary" aria-expanded="false">▲ Tah</button>
+            </div>
             <div id="controls"></div>
           </section>
           <section class="panel panel-history">

@@ -123,3 +123,9 @@ Poté nastavení přístupu z telefonů a společné herní testování.
   `data/maps/river-city-v1.json`, `docs/MAP_AUDIT.md`, `scripts/render-map-audit.mjs`,
   `scripts/validate-map.ps1`, `public/identity.css`, `.audit/`, `src.zip` a staré
   logy); `scripts/demo-game.mjs` přepnuto na `river-city-v2.json`.
+- Přepracováno mobilní rozvržení (`<= 850px`): celoobrazovkový režim (`100dvh`)
+  bez zbytečného scrollování, skrytá hlavička během hry, kompaktní horní pruh,
+  menší ikony zoomu (`+`, `−`, `↻`, `◎`), přesun tlačítka „Vzdát / opustit“ do
+  záložky Hráči a vysouvací spodní lišta pro tah (v zasunutém stavu jeden úzký
+  řádek s ikonami dopravy a tlačítkem Potvrdit). Přepočet zoomu/panu převeden na
+  přesnou SVG matici `getScreenCTM()`.

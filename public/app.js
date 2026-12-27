@@ -25,6 +25,7 @@ let station = null;
 let busy = false;
 let offset = 0;
 let activeTab = 'map';
+let sheetOpen = false;
 
 // Stabilní SVG reference a mapy prvků
 let svgEl = null;
@@ -112,6 +113,14 @@ function applyTransform() {
 }
 
 function clientToSvg(clientX, clientY) {
+  const ctm = svgEl.getScreenCTM();
+  if (ctm) {
+    const pt = svgEl.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const mapped = pt.matrixTransform(ctm.inverse());
+    return { x: mapped.x, y: mapped.y };
+  }
   const rect = svgEl.getBoundingClientRect();
   return {
     x: ((clientX - rect.left) / rect.width) * map.width,
@@ -290,7 +299,8 @@ function bindPanZoom(svg) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       dragMoved = false;
-      panStart = { clientX: e.clientX, clientY: e.clientY, tx: view.tx, ty: view.ty };
+      const startSvg = clientToSvg(e.clientX, e.clientY);
+      panStart = { clientX: e.clientX, clientY: e.clientY, startSvg, tx: view.tx, ty: view.ty };
       pinchStart = null;
     } else if (pointers.size === 2) {
       dragMoved = true;
@@ -331,9 +341,9 @@ function bindPanZoom(svg) {
         try { svg.setPointerCapture(e.pointerId); } catch {}
       }
       if (dragMoved) {
-        const rect = svg.getBoundingClientRect();
-        view.tx = panStart.tx + (dxClient / rect.width) * map.width;
-        view.ty = panStart.ty + (dyClient / rect.height) * map.height;
+        const curSvg = clientToSvg(e.clientX, e.clientY);
+        view.tx = panStart.tx + (curSvg.x - panStart.startSvg.x);
+        view.ty = panStart.ty + (curSvg.y - panStart.startSvg.y);
         applyTransform();
       }
     }
@@ -346,7 +356,8 @@ function bindPanZoom(svg) {
     pointers.delete(e.pointerId);
     if (pointers.size === 1) {
       const [remaining] = [...pointers.values()];
-      panStart = { clientX: remaining.x, clientY: remaining.y, tx: view.tx, ty: view.ty };
+      const startSvg = clientToSvg(remaining.x, remaining.y);
+      panStart = { clientX: remaining.x, clientY: remaining.y, startSvg, tx: view.tx, ty: view.ty };
       pinchStart = null;
     } else if (pointers.size === 0) {
       panStart = null;
@@ -765,6 +776,7 @@ function resetSession() {
   wasMyTurn = false;
   localStorage.removeItem('fantom-token');
   document.body.classList.add('on-welcome');
+  document.body.classList.remove('in-game');
   $('welcome').hidden = false;
   $('room').hidden = true;
   $('error').textContent = '';
@@ -937,6 +949,7 @@ function render() {
 
   const g = state.game;
   const me = (g?.players ?? state.members).find(p => p.id === state.selfId);
+  document.body.classList.toggle('in-game', Boolean(g));
   $('room').className = `${g ? 'phase-game' : 'phase-lobby'} tab-${activeTab}`;
 
   const roleName = me.role === 'phantom' ? 'Fantom' : 'Detektiv';
@@ -968,10 +981,19 @@ function render() {
     : `${roleName} - ${me.name} · ${state.code}`;
 
   const controlsPanel = document.querySelector('.panel-controls');
-  if (controlsPanel) controlsPanel.classList.toggle('my-turn', isMyTurn);
+  if (controlsPanel) {
+    controlsPanel.classList.toggle('my-turn', isMyTurn);
+    if (!isMyTurn && g.phase !== 'finished') sheetOpen = false;
+    controlsPanel.classList.toggle('sheet-open', sheetOpen);
+  }
 
   const controls = $('controls');
   controls.replaceChildren();
+  const sheetQuick = $('sheet-quick');
+  sheetQuick.replaceChildren();
+  const sheetToggle = $('sheet-toggle');
+  const playerActions = $('player-actions');
+  playerActions.replaceChildren();
   $('players').replaceChildren();
 
   for (const p of g.players) {
@@ -1003,21 +1025,26 @@ function render() {
     banner.hidden = false;
     banner.className = 'turn-banner turn-wait';
     banner.textContent = replayStatusText;
+  } else if (g.phase === 'finished') {
+    banner.hidden = false;
+    banner.className = 'turn-banner turn-action';
+    banner.textContent = `Vyhrává ${g.result.winner === 'phantom' ? 'Fantom' : 'tým detektivů'} (${reasonText[g.result.reason]})!`;
   } else if (g.phase === 'placement') {
     banner.hidden = false;
     if (g.activePlayerId === state.selfId) {
       banner.className = 'turn-banner turn-action';
       banner.textContent = station != null
-        ? `Vybráno startovní pole ${station} — klepni na „Potvrdit start“.`
-        : 'VYBER SVŮJ START: Klepni na libovolné číslo na mapě!';
+        ? `Vybráno pole ${station} — potvrď start dole.`
+        : 'VYBER START: Klepni na číslo na mapě!';
     } else {
       banner.className = 'turn-banner turn-wait';
-      banner.textContent = `Rozmístění: čeká se, až ${current?.name} vybere startovní pole na mapě…`;
+      banner.textContent = `Čeká se, až ${current?.name} vybere start…`;
     }
   } else {
     banner.hidden = true;
   }
 
+  // Rychlý jednořádkový panel pro mobil + detailní vysouvací panel
   if (g.activePlayerId === state.selfId) {
     if (g.phase === 'placement') {
       const info = document.createElement('p');
@@ -1029,6 +1056,12 @@ function render() {
       row.className = 'ctrl-row';
       row.append(button('Potvrdit start', () => act('place', { station }), station === null));
       controls.append(info, row);
+
+      const qText = document.createElement('span');
+      qText.className = 'sheet-status';
+      qText.textContent = station != null ? `Start: pole ${station}` : 'Klepni na mapu';
+      sheetQuick.append(qText, button('Potvrdit start', () => act('place', { station }), station === null, 'sheet-confirm'));
+      sheetToggle.hidden = true;
     } else {
       const sizeRow = document.createElement('div');
       sizeRow.className = 'ctrl-row';
@@ -1048,20 +1081,27 @@ function render() {
       actionRow.className = 'ctrl-row';
       actionRow.append(
         button('Zpět', () => { route.pop(); render(); }, !route.length, 'secondary'),
-        button('Potvrdit tah', () => act('move', { move: { size, steps: route } }), route.length !== size),
+        button('Potvrdit tah', () => { sheetOpen = false; act('move', { move: { size, steps: route } }); }, route.length !== size),
       );
       controls.append(sizeRow, transportRow, summary, actionRow);
-    }
-  }
 
-  const extraRow = document.createElement('div');
-  extraRow.className = 'ctrl-row ctrl-extra';
-  if (g.phase !== 'finished' && me.active) {
-    extraRow.append(button('Vzdát / opustit', () => {
-      if (confirm('Opravdu opustit hru? Odchod Fantoma ukončí partii.')) act('leave');
-    }, false, 'danger'));
-  }
-  if (g.phase === 'finished') {
+      // Rychlá mobilní lišta (1 řádek): ikony dopravy + Potvrdit
+      for (const key of Object.keys(names)) {
+        sheetQuick.append(
+          button(icons[key], () => { transport = key; render(); }, false, `sheet-icon transport-${key} ${transport === key ? 'active-choice' : 'secondary'}`)
+        );
+      }
+      const confirmLabel = route.length === size ? 'Potvrdit' : `${route.length}/${size}`;
+      sheetQuick.append(
+        button(confirmLabel, () => { sheetOpen = false; act('move', { move: { size, steps: route } }); }, route.length !== size, 'sheet-confirm')
+      );
+      sheetToggle.hidden = false;
+      sheetToggle.textContent = sheetOpen ? '▼ Skrýt' : '▲ Tah';
+      sheetToggle.setAttribute('aria-expanded', String(sheetOpen));
+    }
+  } else if (g.phase === 'finished') {
+    const extraRow = document.createElement('div');
+    extraRow.className = 'ctrl-row';
     extraRow.append(
       replayActive
         ? button('Zastavit záznam', () => stopReplay(), false, 'secondary')
@@ -1071,8 +1111,33 @@ function render() {
       extraRow.append(button('Hrát znovu', () => { stopReplay(); act('replay'); }));
     }
     extraRow.append(button('Zpět do menu', () => resetSession(), false, 'secondary'));
+    controls.append(extraRow);
+
+    sheetQuick.append(
+      replayActive
+        ? button('Zastavit', () => stopReplay(), false, 'secondary')
+        : button('Přehrát', () => startReplay(), false, 'secondary')
+    );
+    if (state.hostId === state.selfId) {
+      sheetQuick.append(button('Hrát znovu', () => { stopReplay(); act('replay'); }));
+    }
+    sheetToggle.hidden = false;
+    sheetToggle.textContent = sheetOpen ? '▼' : '▲ Více';
+    sheetToggle.setAttribute('aria-expanded', String(sheetOpen));
+  } else {
+    const waitText = document.createElement('span');
+    waitText.className = 'sheet-status';
+    waitText.textContent = `Na tahu: ${current?.name ?? '…'} · tahy Fantoma ${g.phantomMoves}/21`;
+    sheetQuick.append(waitText);
+    sheetToggle.hidden = true;
   }
-  if (extraRow.childElementCount > 0) controls.append(extraRow);
+
+  // Tlačítko Vzdát / opustit patří do panelu Hráči, ne pod mapu
+  if (g.phase !== 'finished' && me.active) {
+    playerActions.append(button('Vzdát / opustit hru', () => {
+      if (confirm('Opravdu opustit hru? Odchod Fantoma ukončí partii.')) act('leave');
+    }, false, 'danger btn-full'));
+  }
 
   $('history').replaceChildren();
   for (const e of g.history ?? []) {
@@ -1192,6 +1257,15 @@ for (const btn of document.querySelectorAll('.tab-btn')) {
     }
   });
 }
+
+// Přepínač vysouvacího spodního panelu na mobilu
+$('sheet-toggle').onclick = () => {
+  sheetOpen = !sheetOpen;
+  const panel = document.querySelector('.panel-controls');
+  if (panel) panel.classList.toggle('sheet-open', sheetOpen);
+  $('sheet-toggle').textContent = sheetOpen ? '▼ Skrýt' : '▲ Tah';
+  $('sheet-toggle').setAttribute('aria-expanded', String(sheetOpen));
+};
 
 // Tlačítka ovládání mapy
 $('zoom-in').onclick = () => map && zoomAt(1.3, map.width / 2, map.height / 2);
