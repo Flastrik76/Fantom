@@ -113,3 +113,9 @@ Poté nastavení přístupu z telefonů a společné herní testování.
   obrazovku, výrazný banner pro volbu startovního pole, skrytí názvů uzlů
   (zobrazují se jen čísla), přejmenování tramvaje na autobus a zrušení trojtahů
   (`3×`) v jádru, UI, pravidlech i testech.
+- Rozšíření hratelnosti a atmosféry (v souladu s CSP): zásoba dvojtahů snížena
+  na `1×` za partii; přidán banner a stálý horní pruh Fantomovy dopravy s odpočtem
+  do odhalení; zvukové a vibrační upozornění na tah + 2s overlay „Jsi na tahu!“
+  + pulzující panel + titulek stránky; atmosférické noční pozadí úvodní obrazovky;
+  plynulá animace přesunu figurek po křivce, zvýraznění posledního tahu detektiva,
+  radarový efekt s vycentrováním při odhalení a animované přehrání partie (Replay).

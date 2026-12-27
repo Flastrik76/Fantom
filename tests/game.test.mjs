@@ -67,14 +67,14 @@ test('smíšená doprava a návrat: dvojtah je jeden odehraný tah a trojtah je 
   assert.throws(() => game.move('p', move(2, 3, 1), 1), code('INVALID_MOVE_LENGTH'));
   game.move('p', { size: 2, steps: [{ to: 2, type: 'foot' }, { to: 1, type: 'tram' }] }, 1);
   assert.equal(game.view('p').phantomMoves, 1);
-  assert.equal(player(game, 'p').doubles, 1);
+  assert.equal(player(game, 'p').doubles, 0);
   assert.equal(player(game, 'p').position, 1);
   const event = game.view('d').history.at(-1);
   assert.deepEqual(event.transports, ['foot', 'tram']);
   assert.equal('steps' in event, false);
 });
 
-test('každý hráč má přesně dva dvojtahy', () => {
+test('každý hráč má přesně jeden dvojtah', () => {
   for (const actor of ['p', 'd']) {
     const game = started();
     let time = 0, pTarget = 2, dTarget = 8;
@@ -84,7 +84,8 @@ test('každý hráč má přesně dva dvojtahy', () => {
     }
     if (actor === 'd') otherTurn();
     const start = actor === 'p' ? 1 : 7, other = actor === 'p' ? 3 : 6;
-    for (let i = 0; i < 2; i++) { game.move(actor, move(other, start), ++time); otherTurn(); }
+    game.move(actor, move(other, start), ++time);
+    otherTurn();
     assert.throws(() => game.move(actor, move(other, start), ++time), code('NO_DOUBLE_MOVES'));
     assert.equal(player(game, actor).doubles, 0);
   }
@@ -96,7 +97,7 @@ test('detektiv přes Fantoma projede bez chycení; chycení je jen v cíli tahu'
   game.move('d', move(2, 3), 2);
   assert.equal(game.view('d').phase, 'playing');
   game.move('p', move(1), 3);
-  game.move('d', move(2, 1), 4);
+  game.move('d', move(1), 4);
   assert.deepEqual(game.view('d').result, { winner: 'detectives', reason: 'capture' });
 });
 
@@ -154,7 +155,7 @@ test('časový limit obou režimů a přesná hranice vypršení', () => {
     assert.equal(game.view('d').deadline, duration * 2);
     assert.equal(game.view('p').phantomTurns, 1);
     assert.equal(game.view('p').phantomMoves, 0);
-    assert.equal(player(game, 'p').doubles, 2);
+    assert.equal(player(game, 'p').doubles, 1);
   }
 });
 

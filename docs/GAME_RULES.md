@@ -29,7 +29,7 @@ Tento dokument zachycuje dosavadní dohody a označená pracovní rozhodnutí. S
 ### Pravidla tahu
 
 - Základní tah vede přesně po jednom spoji.
-- Každý hráč, včetně Fantoma, smí za celou partii použít nejvýše dva dvojtahy (přesně dva spoje každý). Trojtahy se nepoužívají.
+- Každý hráč, včetně Fantoma, smí za celou partii použít nejvýše jeden dvojtah (přesně dva spoje). Trojtahy se nepoužívají.
 - Dvojtah se počítá jako jeden tah. Hráč může během něj kombinovat pěší, autobusové a lodní spoje, vracet se a navštěvovat stejná stanoviště opakovaně.
 - Fantom po každém tahu veřejně oznámí druh dopravy pro každý projetý úsek v pořadí; cílová stanoviště zůstávají skrytá.
 - Fantom nesmí vstoupit na stanoviště obsazené detektivem ani přes něj projet; takový kontakt znamená, že ho detektivové chytili.

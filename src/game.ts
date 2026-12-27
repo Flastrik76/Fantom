@@ -94,7 +94,7 @@ export class Game {
     }
     // Fantom začíná, pořadí detektivů odpovídá uzamčenému seznamu z čekárny.
     this.#players = [...config.players.filter(p => p.role === 'phantom'), ...config.players.filter(p => p.role === 'detective')]
-      .map(p => ({ id: p.id, name: p.name.trim(), role: p.role, active: true, position: null, doubles: 2 }));
+      .map(p => ({ id: p.id, name: p.name.trim(), role: p.role, active: true, position: null, doubles: 1 }));
   }
 
   #player(id: string): Player {

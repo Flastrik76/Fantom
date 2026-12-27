@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/identity.css">
 </head>
-<body>
+<body class="on-welcome">
   <header>
     <span class="brand">FANTOM</span>
     <span class="tagline">Noční honička po městě.</span>
@@ -65,6 +65,10 @@
       </div>
 
       <p id="status" aria-live="polite"></p>
+      <div id="phantom-strip" class="phantom-strip" aria-label="Stopy Fantoma" hidden>
+        <span id="reveal-countdown" class="reveal-pill"></span>
+        <div id="phantom-trail" class="phantom-trail"></div>
+      </div>
       <div id="turn-banner" class="turn-banner" role="status" aria-live="polite" hidden></div>
 
       <!-- Čekárna před spuštěním partie -->
@@ -106,6 +110,8 @@
         <div class="board-pane">
           <div class="board-wrap">
             <div id="board"></div>
+            <div id="phantom-toast" class="phantom-toast" role="status" aria-live="polite"></div>
+            <div id="turn-overlay" class="turn-overlay" aria-hidden="true">Jsi na tahu!</div>
             <div class="map-tools" aria-label="Ovládání mapy">
               <button type="button" id="zoom-in" title="Přiblížit">+</button>
               <button type="button" id="zoom-out" title="Oddálit">−</button>

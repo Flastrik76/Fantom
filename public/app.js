@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const names = { foot: 'Pěšky', tram: 'Autobus', boat: 'Loď' };
+const icons = { foot: '🚶', tram: '🚌', boat: '⛵' };
 const errors = {
   UNAUTHORIZED: 'Přihlášení vypršelo. Založ nebo zvol novou partii.',
   STALE_STATE: 'Partie se mezitím změnila. Zvol tah znovu.',
@@ -28,10 +29,29 @@ let activeTab = 'map';
 // Stabilní SVG reference a mapy prvků
 let svgEl = null;
 let viewportEl = null;
+let fxLayer = null;
 let nodeById = new Map();
 let nodeEls = new Map();
 let edgeEls = [];
+let edgeByKey = new Map();
 let boardInitialized = false;
+
+// Sledování událostí pro efekty, zvuk a animace
+let seenGameSignature = null;
+let seenHistoryLen = -1;
+let seenRevealTurn = 0;
+let wasMyTurn = false;
+let recentEdgeKeys = new Set();
+let recentTimer = null;
+let toastTimer = null;
+let overlayTimer = null;
+
+// Stav přehrávání záznamu (Replay)
+let replayActive = false;
+let replayRunId = 0;
+let replayPositions = null;
+let replayPhantomEdges = new Set();
+let replayStatusText = '';
 
 // Stav pan & zoomu v souřadnicích viewBoxu mapy
 const view = { scale: 1, tx: 0, ty: 0, minScale: 1, maxScale: 4 };
@@ -116,7 +136,7 @@ function resetView() {
   applyTransform();
 }
 
-function centerOnNode(nodeId, targetScale = 2.1) {
+function centerOnNode(nodeId, targetScale = 2.0) {
   const node = nodeById.get(nodeId);
   if (!node || !map) return;
   view.scale = Math.max(view.minScale, Math.min(view.maxScale, targetScale));
@@ -138,6 +158,123 @@ function focusMe() {
   } else {
     resetView();
   }
+}
+
+// Krátký syntetizovaný tón (Web Audio API) a vibrace při přechodu tahu
+function playTurnChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const playTone = (freq, start, dur) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    };
+    playTone(523.25, now, 0.14);
+    playTone(659.25, now + 0.11, 0.2);
+    setTimeout(() => ctx.close().catch(() => {}), 450);
+  } catch {}
+}
+
+function notifyMyTurn() {
+  playTurnChime();
+  try { navigator.vibrate?.([120, 60, 120]); } catch {}
+  const overlay = $('turn-overlay');
+  if (overlay) {
+    overlay.classList.add('show');
+    clearTimeout(overlayTimer);
+    overlayTimer = setTimeout(() => overlay.classList.remove('show'), 2000);
+  }
+}
+
+function showPhantomToast(text, isReveal = false) {
+  const toast = $('phantom-toast');
+  if (!toast) return;
+  toast.textContent = text;
+  toast.className = `phantom-toast visible${isReveal ? ' is-reveal' : ''}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('visible');
+  }, 4500);
+}
+
+// Radarový efekt a automatické vycentrování při odhalení Fantoma
+function triggerRadar(nodeId, autoCenter = true) {
+  const node = nodeById.get(nodeId);
+  if (!node || !fxLayer) return;
+  if (autoCenter) centerOnNode(nodeId, Math.max(view.scale, 1.9));
+  const ring = document.createElementNS(NS, 'circle');
+  ring.setAttribute('class', 'radar-ring');
+  ring.setAttribute('cx', node.x);
+  ring.setAttribute('cy', node.y);
+  ring.setAttribute('r', '22');
+  fxLayer.append(ring);
+  setTimeout(() => ring.remove(), 3500);
+}
+
+// Plynulý přesun figurky po křivce trasy (SVG atributy, plně kompatibilní s CSP)
+function animateMove(fromId, steps, role, durationPerStep = 520) {
+  if (!fxLayer || !Array.isArray(steps) || steps.length === 0) return Promise.resolve();
+  const segments = [];
+  let prev = fromId;
+  for (const step of steps) {
+    const item = edgeByKey.get(edgeKey(prev, step.to, step.type));
+    if (item) {
+      const reversed = item.edge.to === prev && item.edge.from === step.to;
+      segments.push({ path: item.el, reversed });
+    }
+    prev = step.to;
+  }
+  if (segments.length === 0) return Promise.resolve();
+
+  const tokenEl = document.createElementNS(NS, 'circle');
+  tokenEl.setAttribute('class', `mover-token ${role}`);
+  tokenEl.setAttribute('r', '16');
+  const startNode = nodeById.get(fromId);
+  if (startNode) {
+    tokenEl.setAttribute('cx', startNode.x);
+    tokenEl.setAttribute('cy', startNode.y);
+  }
+  fxLayer.append(tokenEl);
+
+  return new Promise(resolve => {
+    let segIndex = 0;
+    let segStart = 0;
+
+    function frame(ts) {
+      if (segIndex >= segments.length) {
+        tokenEl.remove();
+        resolve();
+        return;
+      }
+      if (!segStart) segStart = ts;
+      const t = Math.min(1, (ts - segStart) / durationPerStep);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const seg = segments[segIndex];
+      const total = seg.path.getTotalLength();
+      const dist = seg.reversed ? total * (1 - eased) : total * eased;
+      const pt = seg.path.getPointAtLength(dist);
+      tokenEl.setAttribute('cx', pt.x.toFixed(1));
+      tokenEl.setAttribute('cy', pt.y.toFixed(1));
+
+      if (t >= 1) {
+        segIndex++;
+        segStart = 0;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
 }
 
 function bindPanZoom(svg) {
@@ -221,7 +358,7 @@ function bindPanZoom(svg) {
 }
 
 function handleNodeClick(nodeId) {
-  if (dragMoved) return;
+  if (dragMoved || replayActive) return;
 
   const g = state?.game;
   if (!g || g.activePlayerId !== state.selfId) return;
@@ -246,6 +383,7 @@ function initBoard() {
   nodeById = new Map(map.nodes.map(n => [n.id, n]));
   nodeEls = new Map();
   edgeEls = [];
+  edgeByKey = new Map();
 
   svgEl = document.createElementNS(NS, 'svg');
   svgEl.setAttribute('viewBox', `0 0 ${map.width} ${map.height}`);
@@ -272,7 +410,10 @@ function initBoard() {
     path.setAttribute('d', buildEdgePath(fromNode, toNode, edge.points));
     path.setAttribute('class', `edge edge-${edge.type}`);
     edgesLayer.append(path);
-    edgeEls.push({ edge, key: edgeKey(edge.from, edge.to, edge.type), el: path });
+    const key = edgeKey(edge.from, edge.to, edge.type);
+    const item = { edge, key, el: path };
+    edgeEls.push(item);
+    edgeByKey.set(key, item);
   }
   viewportEl.append(edgesLayer);
 
@@ -311,6 +452,10 @@ function initBoard() {
   }
   viewportEl.append(nodesLayer);
 
+  fxLayer = document.createElementNS(NS, 'g');
+  fxLayer.setAttribute('class', 'fx-layer');
+  viewportEl.append(fxLayer);
+
   svgEl.append(viewportEl);
   $('board').replaceChildren(svgEl);
   bindPanZoom(svgEl);
@@ -323,12 +468,12 @@ function updateBoard() {
 
   const g = state?.game;
   const me = g?.players.find(p => p.id === state.selfId);
-  const available = options();
+  const available = replayActive ? [] : options();
   const availableTargets = new Set(available.map(s => s.to));
   const currentOrigin = route.at(-1)?.to ?? me?.position ?? null;
 
   const routeEdgeKeys = new Set();
-  if (me?.position != null && route.length > 0) {
+  if (!replayActive && me?.position != null && route.length > 0) {
     let prev = me.position;
     for (const step of route) {
       routeEdgeKeys.add(edgeKey(prev, step.to, step.type));
@@ -337,7 +482,7 @@ function updateBoard() {
   }
 
   const availableEdgeKeys = new Set();
-  if (currentOrigin != null) {
+  if (!replayActive && currentOrigin != null) {
     for (const step of available) {
       availableEdgeKeys.add(edgeKey(currentOrigin, step.to, step.type));
     }
@@ -345,26 +490,36 @@ function updateBoard() {
 
   for (const item of edgeEls) {
     const classes = ['edge', `edge-${item.edge.type}`];
-    if (routeEdgeKeys.has(item.key)) classes.push('edge-route');
+    if (replayActive && replayPhantomEdges.has(item.key)) classes.push('edge-replay-phantom');
+    else if (routeEdgeKeys.has(item.key)) classes.push('edge-route');
     else if (availableEdgeKeys.has(item.key)) classes.push('edge-available');
-    else if (g?.phase === 'playing' && g.activePlayerId === state.selfId && item.edge.type === transport) {
+    else if (!replayActive && recentEdgeKeys.has(item.key)) classes.push('edge-recent');
+    else if (!replayActive && g?.phase === 'playing' && g.activePlayerId === state.selfId && item.edge.type === transport) {
       classes.push('edge-mode');
     }
     item.el.setAttribute('class', classes.join(' '));
   }
 
-  const chosenNodes = new Set(route.map(s => s.to));
-  const isMyPlacement = g?.phase === 'placement' && g.activePlayerId === state.selfId;
+  const chosenNodes = replayActive ? new Set() : new Set(route.map(s => s.to));
+  const isMyPlacement = !replayActive && g?.phase === 'placement' && g.activePlayerId === state.selfId;
 
   for (const [id, entry] of nodeEls.entries()) {
-    const playersHere = g?.players.filter(p => p.active && p.position === id) ?? [];
+    let playersHere;
+    if (replayActive && replayPositions) {
+      playersHere = g.players.filter(p => replayPositions.get(p.id) === id);
+    } else {
+      playersHere = g?.players.filter(p => p.active && p.position === id) ?? [];
+    }
+
     const classes = ['node'];
     if (availableTargets.has(id)) classes.push('available');
-    if (chosenNodes.has(id) || station === id) classes.push('chosen');
+    if (chosenNodes.has(id) || (!replayActive && station === id)) classes.push('chosen');
     if (playersHere.some(p => p.role === 'detective')) classes.push('detective');
     if (playersHere.some(p => p.role === 'phantom')) classes.push('phantom');
-    if (me?.active && me.position === id) classes.push('self');
-    if (g?.lastReveal?.station === id && !playersHere.some(p => p.role === 'phantom')) classes.push('last-reveal');
+    if (!replayActive && me?.active && me.position === id) classes.push('self');
+    if (!replayActive && g?.lastReveal?.station === id && !playersHere.some(p => p.role === 'phantom')) {
+      classes.push('last-reveal');
+    }
     if (isMyPlacement && !playersHere.some(p => p.role === 'detective' && me?.role === 'phantom')) {
       classes.push('placeable');
     }
@@ -372,6 +527,194 @@ function updateBoard() {
     entry.group.setAttribute('class', classes.join(' '));
     const who = playersHere.length ? ` · ${playersHere.map(p => p.name).join(', ')}` : '';
     entry.title.textContent = `Stanoviště ${stationLabel(id)}${who}`;
+  }
+}
+
+// Přehrávání animovaného záznamu celé honičky na konci partie
+function stopReplay() {
+  if (!replayActive) return;
+  replayRunId++;
+  replayActive = false;
+  replayPositions = null;
+  replayPhantomEdges = new Set();
+  replayStatusText = '';
+  if (fxLayer) fxLayer.replaceChildren();
+  render();
+}
+
+async function startReplay() {
+  const g = state?.game;
+  if (!g || g.phase !== 'finished') return;
+  const runId = ++replayRunId;
+  replayActive = true;
+  replayPositions = new Map();
+  replayPhantomEdges = new Set();
+  replayStatusText = 'Záznam honičky: příprava rozmístění…';
+  resetView();
+  render();
+
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const playerMap = new Map(g.players.map(p => [p.id, p]));
+  const moves = g.history.filter(e => e.kind === 'placed' || e.kind === 'move' || e.kind === 'timeout');
+  let stepNo = 0;
+
+  for (const e of moves) {
+    if (runId !== replayRunId) return;
+    const p = playerMap.get(e.playerId);
+    if (!p) continue;
+    stepNo++;
+
+    if (e.kind === 'placed') {
+      replayPositions.set(p.id, e.station);
+      replayStatusText = `Záznam (${stepNo}/${moves.length}): ${p.name} začíná na poli ${e.station}`;
+      $('turn-banner').textContent = replayStatusText;
+      updateBoard();
+      await wait(420);
+      continue;
+    }
+
+    if (e.kind === 'timeout') {
+      replayStatusText = `Záznam (${stepNo}/${moves.length}): ${p.name} vypršel čas${e.reveal ? ` · odhalen na ${e.reveal.station}` : ''}`;
+      $('turn-banner').textContent = replayStatusText;
+      if (e.reveal) triggerRadar(e.reveal.station, false);
+      await wait(650);
+      continue;
+    }
+
+    if (e.kind === 'move' && Array.isArray(e.steps)) {
+      const via = e.transports.map(t => `${icons[t]} ${names[t]}`).join(' → ');
+      const endStation = e.steps.at(-1)?.to ?? e.from;
+      replayStatusText = `Záznam (${stepNo}/${moves.length}): ${p.name} · ${via} (${e.from} → ${endStation})`;
+      $('turn-banner').textContent = replayStatusText;
+      updateBoard();
+
+      await animateMove(e.from, e.steps, p.role, 500);
+      if (runId !== replayRunId) return;
+
+      if (p.role === 'phantom') {
+        let prev = e.from;
+        for (const s of e.steps) {
+          replayPhantomEdges.add(edgeKey(prev, s.to, s.type));
+          prev = s.to;
+        }
+      }
+      replayPositions.set(p.id, endStation);
+      updateBoard();
+      if (e.reveal) triggerRadar(e.reveal.station, false);
+      await wait(380);
+    }
+  }
+
+  if (runId === replayRunId) {
+    replayStatusText = 'Záznam dokončen. Fialová čára ukazuje celou trasu Fantoma.';
+    $('turn-banner').textContent = replayStatusText;
+  }
+}
+
+function renderPhantomStrip(g) {
+  const strip = $('phantom-strip');
+  if (!g || g.phase === 'placement') {
+    strip.hidden = true;
+    return;
+  }
+  strip.hidden = false;
+
+  const phantom = g.players.find(p => p.role === 'phantom');
+  const cd = $('reveal-countdown');
+  if (g.phase === 'finished') {
+    cd.className = 'reveal-pill is-now';
+    cd.textContent = 'Konec partie · celá trasa odhalena';
+  } else if (g.phantomTurns > 0 && g.phantomTurns % 4 === 0 && phantom?.position != null) {
+    cd.className = 'reveal-pill is-now';
+    cd.textContent = `Odhalen na poli ${phantom.position}!`;
+  } else {
+    const rem = 4 - (g.phantomTurns % 4);
+    const word = rem === 1 ? 'tah' : rem < 5 ? 'tahy' : 'tahů';
+    cd.className = 'reveal-pill';
+    cd.textContent = `Odhalení za ${rem} ${word}`;
+  }
+
+  const trail = $('phantom-trail');
+  trail.replaceChildren();
+  const phantomEvents = g.history.filter(
+    e => e.playerId === phantom?.id && (e.kind === 'move' || e.kind === 'timeout')
+  );
+  const recent = phantomEvents.slice(-8);
+  if (recent.length === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'muted';
+    empty.textContent = 'Zatím žádné tahy Fantoma';
+    trail.append(empty);
+    return;
+  }
+  for (const e of recent) {
+    const chip = document.createElement('span');
+    if (e.kind === 'timeout') {
+      chip.className = `trail-chip timeout${e.reveal ? ' reveal' : ''}`;
+      chip.textContent = `⏱${e.reveal ? ` 📍${e.reveal.station}` : ''}`;
+    } else {
+      const mainType = e.transports[0] ?? 'foot';
+      chip.className = `trail-chip ${mainType}${e.reveal ? ' reveal' : ''}`;
+      chip.textContent = e.transports.map(t => icons[t]).join('→') + (e.reveal ? ` 📍${e.reveal.station}` : '');
+      chip.title = e.transports.map(t => names[t]).join(' → ') + (e.reveal ? ` (odhalen na ${e.reveal.station})` : '');
+    }
+    trail.append(chip);
+  }
+}
+
+function handleNewGameEvents(g) {
+  const sig = `${g.id}:${g.history[0]?.kind ?? ''}:${g.history[0]?.station ?? ''}`;
+  const isFreshGame = seenGameSignature !== sig || g.history.length < seenHistoryLen;
+  if (isFreshGame) {
+    seenGameSignature = sig;
+    seenHistoryLen = g.history.length;
+    seenRevealTurn = g.lastReveal?.turn ?? 0;
+    recentEdgeKeys = new Set();
+    if (replayActive) stopReplay();
+    return;
+  }
+
+  if (g.history.length > seenHistoryLen) {
+    const added = g.history.slice(seenHistoryLen);
+    seenHistoryLen = g.history.length;
+    const phantom = g.players.find(p => p.role === 'phantom');
+
+    for (const e of added) {
+      if (e.kind === 'move') {
+        const isPhantom = e.playerId === phantom?.id;
+        if (isPhantom) {
+          const via = e.transports.map(t => `${icons[t]} ${names[t]}`).join(' → ');
+          const rev = e.reveal ? ` · ODHALEN na poli ${e.reveal.station}!` : '';
+          showPhantomToast(`Fantom jel: ${via}${rev}`, Boolean(e.reveal));
+        }
+        // Animace figurky pro viditelný pohyb (detektivové vždy, Fantom pro sebe)
+        if (Array.isArray(e.steps) && e.from != null) {
+          animateMove(e.from, e.steps, isPhantom ? 'phantom' : 'detective');
+          if (!isPhantom) {
+            const keys = new Set();
+            let prev = e.from;
+            for (const s of e.steps) {
+              keys.add(edgeKey(prev, s.to, s.type));
+              prev = s.to;
+            }
+            recentEdgeKeys = keys;
+            clearTimeout(recentTimer);
+            recentTimer = setTimeout(() => {
+              recentEdgeKeys = new Set();
+              updateBoard();
+            }, 3500);
+          }
+        }
+      } else if (e.kind === 'timeout' && e.playerId === phantom?.id) {
+        const rev = e.reveal ? ` · ODHALEN na poli ${e.reveal.station}!` : '';
+        showPhantomToast(`Fantomovi vypršel čas${rev}`, Boolean(e.reveal));
+      }
+    }
+  }
+
+  if (g.lastReveal && g.lastReveal.turn > seenRevealTurn) {
+    seenRevealTurn = g.lastReveal.turn;
+    triggerRadar(g.lastReveal.station, true);
   }
 }
 
@@ -411,11 +754,17 @@ async function refresh() {
 }
 
 function resetSession() {
+  if (replayActive) stopReplay();
   token = null;
   state = null;
   route = [];
   station = null;
+  seenGameSignature = null;
+  seenHistoryLen = -1;
+  seenRevealTurn = 0;
+  wasMyTurn = false;
   localStorage.removeItem('fantom-token');
+  document.body.classList.add('on-welcome');
   $('welcome').hidden = false;
   $('room').hidden = true;
   $('error').textContent = '';
@@ -474,7 +823,6 @@ function renderLobby(me) {
   const phantomTaken = Boolean(phantomOwner);
   const detectivesFull = lockedDetectives >= 4;
 
-  // Karty pro výběr role
   const rolesBox = $('lobby-roles');
   rolesBox.replaceChildren();
 
@@ -522,7 +870,6 @@ function renderLobby(me) {
     }),
   );
 
-  // Tlačítko pro potvrzení role
   const lockArea = $('lobby-lock-area');
   lockArea.replaceChildren();
   if (me.locked) {
@@ -538,7 +885,6 @@ function renderLobby(me) {
     lockArea.append(button(label, () => act('lock'), blockedChoice, 'btn-full'));
   }
 
-  // Seznam hráčů v čekárně
   const playersBox = $('lobby-players');
   playersBox.replaceChildren();
   for (const p of members) {
@@ -554,7 +900,6 @@ function renderLobby(me) {
     playersBox.append(row);
   }
 
-  // Tlačítko startu pro zakladatele s vysvětlením, co chybí
   const startArea = $('lobby-start-area');
   startArea.replaceChildren();
 
@@ -585,6 +930,7 @@ function renderLobby(me) {
 }
 
 function render() {
+  document.body.classList.remove('on-welcome');
   $('welcome').hidden = true;
   $('room').hidden = false;
   $('title').textContent = `Partie ${state.code}`;
@@ -597,15 +943,32 @@ function render() {
   const identity = $('identity');
   identity.className = `identity ${me.role}`;
   identity.textContent = `${roleName} · ${me.name}`;
-  document.title = `${roleName} - ${me.name} · ${state.code}`;
 
   if (!g) {
+    wasMyTurn = false;
+    document.title = `${roleName} - ${me.name} · ${state.code}`;
     $('status').textContent = 'Čekárna partie · pozvi hráče, vyberte role a zakladatel spustí hru.';
     $('turn-banner').hidden = true;
+    $('phantom-strip').hidden = true;
     renderLobby(me);
     countdown();
     return;
   }
+
+  handleNewGameEvents(g);
+  renderPhantomStrip(g);
+
+  const isMyTurn = g.phase !== 'finished' && g.activePlayerId === state.selfId;
+  if (isMyTurn && !wasMyTurn) {
+    notifyMyTurn();
+  }
+  wasMyTurn = isMyTurn;
+  document.title = isMyTurn
+    ? `(Tvůj tah!) Fantom · ${state.code}`
+    : `${roleName} - ${me.name} · ${state.code}`;
+
+  const controlsPanel = document.querySelector('.panel-controls');
+  if (controlsPanel) controlsPanel.classList.toggle('my-turn', isMyTurn);
 
   const controls = $('controls');
   controls.replaceChildren();
@@ -633,10 +996,14 @@ function render() {
   };
   $('status').textContent = g.result
     ? `Vyhrává ${g.result.winner === 'phantom' ? 'Fantom' : 'tým detektivů'}! Důvod: ${reasonText[g.result.reason]}. Celá trasa je nyní v záznamu.`
-    : `${g.phase === 'placement' ? 'Volí start' : 'Na tahu'}: ${current?.name}. Fantom unikl ${g.phantomMoves}/21 tahů.${g.lastReveal ? ` Poslední odhalení: ${stationLabel(g.lastReveal.station)} (tah ${g.lastReveal.turn}).` : ''}`;
+    : `${g.phase === 'placement' ? 'Volí start' : 'Na tahu'}: ${current?.name}. Fantom unikl ${g.phantomMoves}/21 tahů.${g.lastReveal ? ` Poslední odhalení: pole ${stationLabel(g.lastReveal.station)} (tah ${g.lastReveal.turn}).` : ''}`;
 
   const banner = $('turn-banner');
-  if (g.phase === 'placement') {
+  if (replayActive) {
+    banner.hidden = false;
+    banner.className = 'turn-banner turn-wait';
+    banner.textContent = replayStatusText;
+  } else if (g.phase === 'placement') {
     banner.hidden = false;
     if (g.activePlayerId === state.selfId) {
       banner.className = 'turn-banner turn-action';
@@ -672,7 +1039,7 @@ function render() {
       const transportRow = document.createElement('div');
       transportRow.className = 'ctrl-row';
       for (const [key, label] of Object.entries(names)) {
-        transportRow.append(button(label + (transport === key ? ' ✓' : ''), () => { transport = key; render(); }, false, `transport-${key} ${transport === key ? 'active-choice' : 'secondary'}`));
+        transportRow.append(button(`${icons[key]} ${label}${transport === key ? ' ✓' : ''}`, () => { transport = key; render(); }, false, `transport-${key} ${transport === key ? 'active-choice' : 'secondary'}`));
       }
       const summary = document.createElement('p');
       summary.className = 'route-summary';
@@ -694,10 +1061,15 @@ function render() {
       if (confirm('Opravdu opustit hru? Odchod Fantoma ukončí partii.')) act('leave');
     }, false, 'danger'));
   }
-  if (g.phase === 'finished' && state.hostId === state.selfId) {
-    extraRow.append(button('Hrát znovu', () => act('replay')));
-  }
   if (g.phase === 'finished') {
+    extraRow.append(
+      replayActive
+        ? button('Zastavit záznam', () => stopReplay(), false, 'secondary')
+        : button('Přehrát partii', () => startReplay(), false, 'secondary')
+    );
+    if (state.hostId === state.selfId) {
+      extraRow.append(button('Hrát znovu', () => { stopReplay(); act('replay'); }));
+    }
     extraRow.append(button('Zpět do menu', () => resetSession(), false, 'secondary'));
   }
   if (extraRow.childElementCount > 0) controls.append(extraRow);
@@ -707,7 +1079,7 @@ function render() {
     const li = document.createElement('li');
     const who = g.players.find(p => p.id === e.playerId)?.name ?? '';
     li.textContent = e.kind === 'move'
-      ? `${who}: ${e.transports.map(t => names[t]).join(' → ')}${e.steps ? ` · ${e.from} → ${e.steps.map(s => s.to).join(' → ')}` : ''}${e.reveal ? ` · odhalen na ${stationLabel(e.reveal.station)}` : ''}`
+      ? `${who}: ${e.transports.map(t => `${icons[t]} ${names[t]}`).join(' → ')}${e.steps ? ` · ${e.from} → ${e.steps.map(s => s.to).join(' → ')}` : ''}${e.reveal ? ` · odhalen na ${stationLabel(e.reveal.station)}` : ''}`
       : e.kind === 'placed' ? `${who}: start ${stationLabel(e.station)}`
       : e.kind === 'timeout' ? `${who}: vypršel čas${e.reveal ? ` · odhalen na ${stationLabel(e.reveal.station)}` : ''}`
       : e.kind === 'left' ? `${who}: odešel`
