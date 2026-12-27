@@ -13,7 +13,6 @@
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "demo": "npm run build && node scripts/demo-game.mjs",
-    "map:render": "node scripts/render-map-audit.mjs",
     "map:check": "node scripts/validate-map.mjs"
   },
   "devDependencies": {

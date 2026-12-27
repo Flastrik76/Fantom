@@ -25,7 +25,6 @@ export async function createApp(clock = Date.now) {
     '/': ['public/index.html', 'text/html; charset=utf-8'],
     '/app.js': ['public/app.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['public/style.css', 'text/css; charset=utf-8'],
-    '/identity.css': ['public/identity.css', 'text/css; charset=utf-8'],
     '/map-night.jpg': ['public/map-night.jpg', 'image/jpeg'],
     '/manifest.json': ['public/manifest.json', 'application/manifest+json; charset=utf-8'],
     '/sw.js': ['public/sw.js', 'text/javascript; charset=utf-8'],

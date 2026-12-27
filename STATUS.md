@@ -119,3 +119,7 @@ Poté nastavení přístupu z telefonů a společné herní testování.
   + pulzující panel + titulek stránky; atmosférické noční pozadí úvodní obrazovky;
   plynulá animace přesunu figurek po křivce, zvýraznění posledního tahu detektiva,
   radarový efekt s vycentrováním při odhalení a animované přehrání partie (Replay).
+- Odstraněny staré a nepoužívané soubory z verze v1 (`assets/`,
+  `data/maps/river-city-v1.json`, `docs/MAP_AUDIT.md`, `scripts/render-map-audit.mjs`,
+  `scripts/validate-map.ps1`, `public/identity.css`, `.audit/`, `src.zip` a staré
+  logy); `scripts/demo-game.mjs` přepnuto na `river-city-v2.json`.
