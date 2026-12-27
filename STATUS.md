@@ -129,3 +129,6 @@ Poté nastavení přístupu z telefonů a společné herní testování.
   záložky Hráči a vysouvací spodní lišta pro tah (v zasunutém stavu jeden úzký
   řádek s ikonami dopravy a tlačítkem Potvrdit). Přepočet zoomu/panu převeden na
   přesnou SVG matici `getScreenCTM()`.
+- Na mobilu skryta zbytečná tlačítka `+`, `−` a `Reset` (zoom 2 prsty), na mapě
+  ponechána jen malá kulatá ikona soustředných kruhů pro vycentrování na hráče;
+  přidán výrazný informační overlay přes mapu při chycení Fantoma a konci partie.

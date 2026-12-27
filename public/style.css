@@ -471,6 +471,90 @@ hr {
   transform: scale(1);
 }
 
+/* Výrazné oznámení chycení / konce partie přes mapu */
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(7, 11, 18, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.result-overlay[hidden] {
+  display: none;
+}
+
+.result-card {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(19, 28, 43, 0.96);
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 30px rgba(242, 196, 109, 0.25);
+  animation: resultPop 0.28s ease-out;
+}
+
+.result-overlay.winner-detectives .result-card {
+  border-color: #38bdf8;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 32px rgba(56, 189, 248, 0.35);
+}
+
+.result-overlay.winner-phantom .result-card {
+  border-color: #d946ef;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 32px rgba(217, 70, 239, 0.35);
+}
+
+.result-card h2 {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  margin: 0 0 8px;
+  letter-spacing: 0.03em;
+  color: #fef3c7;
+}
+
+.result-overlay.winner-detectives .result-card h2 {
+  color: #bae6fd;
+}
+
+.result-overlay.winner-phantom .result-card h2 {
+  color: #f5d0fe;
+}
+
+.result-card p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-actions button {
+  width: 100%;
+  padding: 11px 14px;
+}
+
+@keyframes resultPop {
+  0% { transform: scale(0.86); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.btn-locate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Pulzující okraj ovládacího panelu na tahu */
 .panel-controls.my-turn {
   border-color: var(--accent);
@@ -1178,20 +1262,28 @@ hr {
     display: none;
   }
 
-  /* Kompaktní tlačítka zoomu na mobilu */
+  /* Na mobilu se zoomuje 2 prsty: zobrazit jen malou kulatou ikonu Já */
   .map-tools {
     top: 8px;
     right: 8px;
-    gap: 5px;
+    gap: 0;
   }
 
-  .map-tools button {
+  #zoom-in,
+  #zoom-out,
+  #zoom-reset {
+    display: none;
+  }
+
+  .map-tools #zoom-me {
     width: 36px;
     height: 36px;
     min-width: 36px;
     padding: 0;
-    font-size: 16px;
-    border-radius: 9px;
+    border-radius: 50%;
+    background: rgba(15, 23, 38, 0.78);
+    border: 1px solid rgba(242, 196, 109, 0.45);
+    color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;

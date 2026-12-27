@@ -53,6 +53,7 @@ let replayRunId = 0;
 let replayPositions = null;
 let replayPhantomEdges = new Set();
 let replayStatusText = '';
+let resultOverlayDismissed = false;
 
 // Stav pan & zoomu v souřadnicích viewBoxu mapy
 const view = { scale: 1, tx: 0, ty: 0, minScale: 1, maxScale: 4 };
@@ -681,6 +682,7 @@ function handleNewGameEvents(g) {
     seenHistoryLen = g.history.length;
     seenRevealTurn = g.lastReveal?.turn ?? 0;
     recentEdgeKeys = new Set();
+    resultOverlayDismissed = false;
     if (replayActive) stopReplay();
     return;
   }
@@ -774,6 +776,7 @@ function resetSession() {
   seenHistoryLen = -1;
   seenRevealTurn = 0;
   wasMyTurn = false;
+  resultOverlayDismissed = false;
   localStorage.removeItem('fantom-token');
   document.body.classList.add('on-welcome');
   document.body.classList.remove('in-game');
@@ -963,6 +966,7 @@ function render() {
     $('status').textContent = 'Čekárna partie · pozvi hráče, vyberte role a zakladatel spustí hru.';
     $('turn-banner').hidden = true;
     $('phantom-strip').hidden = true;
+    $('result-overlay').hidden = true;
     renderLobby(me);
     countdown();
     return;
@@ -1042,6 +1046,39 @@ function render() {
     }
   } else {
     banner.hidden = true;
+  }
+
+  const resultOverlay = $('result-overlay');
+  if (g.phase === 'finished' && g.result && !resultOverlayDismissed && !replayActive) {
+    const titles = {
+      capture: 'FANTOM CHYCEN!',
+      blocked: 'FANTOM ZABLOKOVÁN!',
+      escaped: 'FANTOM UNIKL!',
+      'phantom-left': 'FANTOM SE VZDAL!',
+      'detectives-left': 'DETEKTIVOVÉ ODEŠLI!',
+    };
+    const phantomPos = g.players.find(p => p.role === 'phantom')?.position;
+    const descs = {
+      capture: `Detektivové vyhrávají! Fantom byl dopaden${phantomPos != null ? ` na poli ${phantomPos}` : ''}.`,
+      blocked: 'Detektivové vyhrávají — Fantom nemá žádný volný tah.',
+      escaped: 'Fantom unikl všech 21 tahů a vyhrává partii!',
+      'phantom-left': 'Detektivové vyhrávají, Fantom opustil hru.',
+      'detectives-left': 'Fantom vyhrává, všichni detektivové odešli.',
+    };
+    resultOverlay.className = `result-overlay winner-${g.result.winner}`;
+    $('result-title').textContent = titles[g.result.reason] ?? 'KONEC PARTIE';
+    $('result-desc').textContent = descs[g.result.reason] ?? '';
+    const actions = $('result-actions');
+    actions.replaceChildren(
+      button('Přehrát partii', () => { resultOverlayDismissed = true; startReplay(); }),
+      button('Zobrazit mapu', () => { resultOverlayDismissed = true; render(); }, false, 'secondary'),
+    );
+    if (state.hostId === state.selfId) {
+      actions.append(button('Hrát znovu', () => { resultOverlayDismissed = false; stopReplay(); act('replay'); }, false, 'secondary'));
+    }
+    resultOverlay.hidden = false;
+  } else {
+    resultOverlay.hidden = true;
   }
 
   // Rychlý jednořádkový panel pro mobil + detailní vysouvací panel
