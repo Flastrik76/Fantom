@@ -132,3 +132,7 @@ Poté nastavení přístupu z telefonů a společné herní testování.
 - Na mobilu skryta zbytečná tlačítka `+`, `−` a `Reset` (zoom 2 prsty), na mapě
   ponechána jen malá kulatá ikona soustředných kruhů pro vycentrování na hráče;
   přidán výrazný informační overlay přes mapu při chycení Fantoma a konci partie.
+- Mapa přepnuta na dynamický SVG `viewBox` přes `ResizeObserver`: automaticky
+  se přizpůsobuje přesnému rozlišení a poměru stran každého displeje (např.
+  20:9 Motorola G72 i 19.5:9 Huawei P30) bez černých okrajů, od kraje ke kraji,
+  s plynulým oddálením až na celou mapu i přiblížením.

@@ -719,14 +719,22 @@ hr {
   overflow: hidden;
   border: 1px solid var(--border);
   background: #070b12;
-  max-width: 560px;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 9 / 16;
+  max-height: 82vh;
   margin: 0 auto;
+}
+
+#board {
+  width: 100%;
+  height: 100%;
 }
 
 #board svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1125,6 +1133,7 @@ hr {
 
   /* Během hry na mobilu: celá obrazovka pro mapu bez scrollování */
   body.in-game {
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
@@ -1134,8 +1143,9 @@ hr {
   }
 
   body.in-game main {
+    height: 100vh;
     height: 100dvh;
-    padding: 6px 8px 0;
+    padding: 4px 0 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1150,7 +1160,7 @@ hr {
   }
 
   #room.phase-game .heading {
-    margin-bottom: 4px;
+    margin: 0 8px 4px;
     gap: 8px;
   }
 
@@ -1168,7 +1178,7 @@ hr {
   }
 
   #room.phase-game .phantom-strip {
-    margin: 0 0 5px;
+    margin: 0 8px 5px;
     padding: 4px 8px;
     gap: 6px;
     flex-wrap: nowrap;
@@ -1190,7 +1200,7 @@ hr {
   }
 
   #room.phase-game .turn-banner {
-    margin: 0 0 5px;
+    margin: 0 8px 5px;
     padding: 7px 10px;
     font-size: 13px;
   }
@@ -1199,7 +1209,7 @@ hr {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
-    margin-bottom: 6px;
+    margin: 0 8px 5px;
     background: var(--surface);
     padding: 3px;
     border-radius: 9px;
@@ -1234,18 +1244,18 @@ hr {
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    padding-bottom: calc(58px + env(safe-area-inset-bottom));
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
 
   .board-wrap {
-    max-width: 100%;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
     width: 100%;
     flex: 1;
     min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
+    border: 0;
+    border-radius: 0;
   }
 
   #board {
@@ -1329,7 +1339,7 @@ hr {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    margin-bottom: calc(64px + env(safe-area-inset-bottom));
+    margin: 0 8px calc(64px + env(safe-area-inset-bottom));
   }
 
   #history {

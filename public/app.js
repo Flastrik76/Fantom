@@ -55,8 +55,19 @@ let replayPhantomEdges = new Set();
 let replayStatusText = '';
 let resultOverlayDismissed = false;
 
-// Stav pan & zoomu v souřadnicích viewBoxu mapy
-const view = { scale: 1, tx: 0, ty: 0, minScale: 1, maxScale: 4 };
+// Stav pan & zoomu v souřadnicích dynamického viewBoxu (přizpůsobeno rozlišení displeje)
+const view = {
+  scale: 1,
+  tx: 0,
+  ty: 0,
+  minScale: 0.2,
+  maxScale: 4,
+  vw: 900,
+  vh: 1600,
+  fitScale: 1,
+  coverScale: 1,
+  initialized: false,
+};
 const pointers = new Map();
 let dragMoved = false;
 let panStart = null;
@@ -98,10 +109,14 @@ function buildEdgePath(fromNode, toNode, extraPoints) {
 function clampView() {
   if (!map) return;
   view.scale = Math.max(view.minScale, Math.min(view.maxScale, view.scale));
-  const minTx = map.width * (1 - view.scale);
-  const minTy = map.height * (1 - view.scale);
-  view.tx = Math.max(minTx, Math.min(0, view.tx));
-  view.ty = Math.max(minTy, Math.min(0, view.ty));
+  const sw = map.width * view.scale;
+  const sh = map.height * view.scale;
+  view.tx = sw <= view.vw
+    ? (view.vw - sw) / 2
+    : Math.max(view.vw - sw, Math.min(0, view.tx));
+  view.ty = sh <= view.vh
+    ? (view.vh - sh) / 2
+    : Math.max(view.vh - sh, Math.min(0, view.ty));
 }
 
 function applyTransform() {
@@ -111,6 +126,39 @@ function applyTransform() {
     'transform',
     `translate(${view.tx.toFixed(2)} ${view.ty.toFixed(2)}) scale(${view.scale.toFixed(4)})`
   );
+}
+
+function syncViewportSize(forceReset = false) {
+  if (!svgEl || !map) return;
+  const rect = $('board').getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+
+  const nextW = rect.width;
+  const nextH = rect.height;
+  const prevCenterX = view.initialized ? (view.vw / 2 - view.tx) / view.scale : map.width / 2;
+  const prevCenterY = view.initialized ? (view.vh / 2 - view.ty) / view.scale : map.height / 2;
+
+  view.vw = nextW;
+  view.vh = nextH;
+  svgEl.setAttribute('viewBox', `0 0 ${nextW.toFixed(1)} ${nextH.toFixed(1)}`);
+
+  view.fitScale = Math.min(nextW / map.width, nextH / map.height);
+  view.coverScale = Math.max(nextW / map.width, nextH / map.height);
+  view.minScale = view.fitScale;
+  view.maxScale = Math.max(view.coverScale * 3.5, view.fitScale * 4.5);
+
+  if (!view.initialized || forceReset) {
+    view.initialized = true;
+    const isMobile = window.innerWidth <= 850;
+    view.scale = isMobile ? view.coverScale : view.fitScale;
+    view.tx = (nextW - map.width * view.scale) / 2;
+    view.ty = (nextH - map.height * view.scale) / 2;
+  } else {
+    view.scale = Math.max(view.minScale, Math.min(view.maxScale, view.scale));
+    view.tx = nextW / 2 - prevCenterX * view.scale;
+    view.ty = nextH / 2 - prevCenterY * view.scale;
+  }
+  applyTransform();
 }
 
 function clientToSvg(clientX, clientY) {
@@ -124,8 +172,8 @@ function clientToSvg(clientX, clientY) {
   }
   const rect = svgEl.getBoundingClientRect();
   return {
-    x: ((clientX - rect.left) / rect.width) * map.width,
-    y: ((clientY - rect.top) / rect.height) * map.height,
+    x: ((clientX - rect.left) / rect.width) * view.vw,
+    y: ((clientY - rect.top) / rect.height) * view.vh,
   };
 }
 
@@ -140,18 +188,17 @@ function zoomAt(factor, svgX, svgY) {
 }
 
 function resetView() {
-  view.scale = 1;
-  view.tx = 0;
-  view.ty = 0;
-  applyTransform();
+  syncViewportSize(true);
 }
 
-function centerOnNode(nodeId, targetScale = 2.0) {
+function centerOnNode(nodeId, zoomFactor = 1.45) {
   const node = nodeById.get(nodeId);
   if (!node || !map) return;
-  view.scale = Math.max(view.minScale, Math.min(view.maxScale, targetScale));
-  view.tx = map.width / 2 - node.x * view.scale;
-  view.ty = map.height / 2 - node.y * view.scale;
+  if (!view.initialized) syncViewportSize(true);
+  const desired = Math.max(view.scale, view.coverScale * zoomFactor);
+  view.scale = Math.max(view.minScale, Math.min(view.maxScale, desired));
+  view.tx = view.vw / 2 - node.x * view.scale;
+  view.ty = view.vh / 2 - node.y * view.scale;
   applyTransform();
 }
 
@@ -164,7 +211,7 @@ function focusMe() {
   const me = g.players.find(p => p.id === state.selfId);
   const targetId = route.at(-1)?.to ?? me?.position ?? station ?? g.lastReveal?.station;
   if (targetId != null) {
-    centerOnNode(targetId, Math.max(view.scale, 2.0));
+    centerOnNode(targetId, 1.45);
   } else {
     resetView();
   }
@@ -222,7 +269,7 @@ function showPhantomToast(text, isReveal = false) {
 function triggerRadar(nodeId, autoCenter = true) {
   const node = nodeById.get(nodeId);
   if (!node || !fxLayer) return;
-  if (autoCenter) centerOnNode(nodeId, Math.max(view.scale, 1.9));
+  if (autoCenter) centerOnNode(nodeId, 1.35);
   const ring = document.createElementNS(NS, 'circle');
   ring.setAttribute('class', 'radar-ring');
   ring.setAttribute('cx', node.x);
@@ -471,7 +518,11 @@ function initBoard() {
   svgEl.append(viewportEl);
   $('board').replaceChildren(svgEl);
   bindPanZoom(svgEl);
-  applyTransform();
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => syncViewportSize(false)).observe($('board'));
+  }
+  window.addEventListener('resize', () => syncViewportSize(false));
+  syncViewportSize(true);
 }
 
 function updateBoard() {
@@ -1305,8 +1356,8 @@ $('sheet-toggle').onclick = () => {
 };
 
 // Tlačítka ovládání mapy
-$('zoom-in').onclick = () => map && zoomAt(1.3, map.width / 2, map.height / 2);
-$('zoom-out').onclick = () => map && zoomAt(1 / 1.3, map.width / 2, map.height / 2);
+$('zoom-in').onclick = () => map && zoomAt(1.3, view.vw / 2, view.vh / 2);
+$('zoom-out').onclick = () => map && zoomAt(1 / 1.3, view.vw / 2, view.vh / 2);
 $('zoom-reset').onclick = () => resetView();
 $('zoom-me').onclick = () => focusMe();
 
